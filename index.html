@@ -576,9 +576,9 @@
         // ==========================================
         function formatSpeedByUnit(speedMs, unit) {
             if (unit === 'kmh') {
-                return Math.round(speedMs * 3.6).toString();
+                return Math.round(speedMs * 3.6).toFixed(1);
             } else if (unit === 'mph') {
-                return Math.round(speedMs * 2.23693629).toString();
+                return Math.round(speedMs * 2.23693629).toFixed(1);
             } else {
                 // หน่วย m/s แสดงทศนิยม 1 ตำแหน่งเสมอ
                 return (Math.round(speedMs * 10) / 10).toFixed(1);
@@ -685,18 +685,18 @@
                 if (state.speedUnit === 'kmh') {
                     currentNumericSpeed = speedKmh;
                     maxScale = 160;
-                    midScale = `${state.yellowThresholdKmh} km/h`;
-                    maxLabel = '160+ km/h';
+                    midScale = `${maxScale/2}`;
+                    maxLabel = '160';
                 } else if (state.speedUnit === 'mph') {
                     currentNumericSpeed = speedMph;
                     maxScale = 100;
-                    midScale = `${Math.round(state.yellowThresholdKmh * 0.621371)} mph`;
-                    maxLabel = '100+ mph';
+                    midScale = `${Math.round(maxScale / 2)}`;
+                    maxLabel = '100';
                 } else {
                     currentNumericSpeed = speedMsVal;
                     maxScale = 45;
-                    midScale = `${(state.yellowThresholdKmh / 3.6).toFixed(1)} m/s`;
-                    maxLabel = '45.0+ m/s';
+                    midScale = `${(maxScale / 2).toFixed(1)}`;
+                    maxLabel = '45';
                 }
                 const pct = Math.min(100, Math.max(0, (currentNumericSpeed / maxScale) * 100));
 
