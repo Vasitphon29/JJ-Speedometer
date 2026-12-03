@@ -88,12 +88,6 @@
             animation: pulseAlert 0.85s infinite ease-in-out;
         }
 
-        /* เงาตัวเลข 7-Segment ด้านหลัง (Ghost Segments เหมือนหน้าปัดดิจิทัลจริง) */
-        .segment-ghost {
-            color: rgba(255, 255, 255, 0.045);
-            pointer-events: none;
-        }
-
         /* โหมดสะท้อนกระจก (HUD Mirror Mode) */
         .hud-mirror-active {
             transform: scaleY(-1);
@@ -202,25 +196,24 @@
                     </span>
                 </div>
 
-                <!-- พื้นที่ตัวเลขขนาดใหญ่มากแบบ 7-Segment Digital -->
-                <div class="relative flex items-center justify-center my-4 sm:my-6 w-full select-none">
-                    <!-- เงาเลข 888 ด้านหลังเพื่อความสมจริงของจอ 7-Segment -->
-                    <div id="ghost-digits" aria-hidden="true" class="font-digital segment-ghost text-[5.2rem] sm:text-[8.5rem] md:text-[11rem] leading-none tracking-tight">
-                        888
-                    </div>
+                <!-- พื้นที่ตัวเลขขนาดใหญ่มากแบบ 7-Segment Digital (ไม่มีเงา 888 ด้านหลัง) -->
+                <div class="relative flex items-center justify-center my-4 sm:my-6 min-h-[5.5rem] sm:min-h-[8.5rem] md:min-h-[11rem] w-full select-none">
                     <!-- ตัวเลขจริงที่เรืองแสง -->
-                    <div id="main-digital-value" class="font-digital glow-green text-[5.2rem] sm:text-[8.5rem] md:text-[11rem] leading-none tracking-tight absolute transition-colors duration-200">
+                    <div id="main-digital-value" class="font-digital glow-green text-[5.2rem] sm:text-[8.5rem] md:text-[11rem] leading-none tracking-tight transition-colors duration-200">
                         0
                     </div>
                 </div>
 
-                <!-- ปุ่มสลับหน่วยวัด (Unit Switcher) ขนาดใหญ่กดง่าย -->
-                <div class="mt-2 sm:mt-4 flex items-center gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
-                    <button id="unit-btn-1" onclick="setUnit(1)" class="px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow">
+                <!-- ปุ่มสลับหน่วยวัด (Unit Switcher) ขนาดใหญ่กดง่าย รองรับ 3 หน่วยในโหมดความเร็ว และ 2 หน่วยในโหมดความสูง -->
+                <div class="mt-2 sm:mt-4 flex items-center gap-1.5 sm:gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+                    <button id="unit-btn-1" onclick="setUnit(1)" class="px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow">
                         km/h
                     </button>
-                    <button id="unit-btn-2" onclick="setUnit(2)" class="px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white">
+                    <button id="unit-btn-2" onclick="setUnit(2)" class="px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white">
                         mph
+                    </button>
+                    <button id="unit-btn-3" onclick="setUnit(3)" class="px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white">
+                        m/s
                     </button>
                 </div>
 
@@ -378,7 +371,7 @@
         // ==========================================
         const state = {
             mode: 'speed',            // 'speed' หรือ 'altitude'
-            speedUnit: 'kmh',         // 'kmh' หรือ 'mph'
+            speedUnit: 'kmh',         // 'kmh', 'mph' หรือ 'ms'
             altUnit: 'm',             // 'm' (เมตร) หรือ 'ft' (ฟุต)
             
             // ค่าข้อมูลดิบจาก GPS (หน่วยมาตรฐาน SI: m/s และ meters)
@@ -568,7 +561,9 @@
 
         function setUnit(btnIndex) {
             if (state.mode === 'speed') {
-                state.speedUnit = (btnIndex === 1) ? 'kmh' : 'mph';
+                if (btnIndex === 1) state.speedUnit = 'kmh';
+                else if (btnIndex === 2) state.speedUnit = 'mph';
+                else if (btnIndex === 3) state.speedUnit = 'ms';
             } else {
                 state.altUnit = (btnIndex === 1) ? 'm' : 'ft';
             }
@@ -578,16 +573,32 @@
         // ==========================================
         // 5. การคำนวณและอัปเดตหน้าจอแสดงผล (Core Render)
         // ==========================================
+        function formatSpeedByUnit(speedMs, unit) {
+            if (unit === 'kmh') {
+                return Math.round(speedMs * 3.6).toString();
+            } else if (unit === 'mph') {
+                return Math.round(speedMs * 2.23693629).toString();
+            } else {
+                // หน่วย m/s แสดงทศนิยม 1 ตำแหน่งเสมอ
+                return (Math.round(speedMs * 10) / 10).toFixed(1);
+            }
+        }
+
+        function getSpeedUnitLabel(unit) {
+            if (unit === 'kmh') return 'km/h';
+            if (unit === 'mph') return 'mph';
+            return 'm/s';
+        }
+
         function updateUI() {
-            // แปลงค่าความเร็วปัจจุบันตามหน่วยที่เลือก
+            // แปลงค่าความเร็วปัจจุบันตามหน่วยที่เลือก (km/h และ mph เป็นจำนวนเต็ม, m/s เป็นทศนิยม 1 ตำแหน่ง)
             const speedKmh = state.rawSpeedMs * 3.6;
             const speedMph = state.rawSpeedMs * 2.23693629;
-            const displaySpeed = state.speedUnit === 'kmh' ? Math.round(speedKmh) : Math.round(speedMph);
+            const speedMsVal = state.rawSpeedMs;
+            const displaySpeed = formatSpeedByUnit(state.rawSpeedMs, state.speedUnit);
 
-            // แปลงค่าความเร็วสูงสุด
-            const maxSpeedVal = state.speedUnit === 'kmh' 
-                ? Math.round(state.maxSpeedMs * 3.6) 
-                : Math.round(state.maxSpeedMs * 2.23693629);
+            // แปลงค่าความเร็วสูงสุดตามหน่วยที่เลือก
+            const maxSpeedVal = formatSpeedByUnit(state.maxSpeedMs, state.speedUnit);
 
             // แปลงค่าระดับความสูงปัจจุบัน
             const altM = Math.round(state.rawAltitudeM);
@@ -601,7 +612,6 @@
 
             // อ้างอิง DOM Elements หลัก
             const mainValEl = document.getElementById('main-digital-value');
-            const ghostEl = document.getElementById('ghost-digits');
             const subtitleEl = document.getElementById('mode-subtitle');
             const badgeEl = document.getElementById('speed-zone-badge');
             const topBarEl = document.getElementById('top-accent-bar');
@@ -610,6 +620,10 @@
 
             const unitBtn1 = document.getElementById('unit-btn-1');
             const unitBtn2 = document.getElementById('unit-btn-2');
+            const unitBtn3 = document.getElementById('unit-btn-3');
+
+            const activeClass = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow border border-slate-600';
+            const inactiveClass = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white';
 
             // กำหนดสีตามระดับความเร็ว (อ้างอิงจาก speedKmh เสมอเพื่อความแม่นยำตามมาตรฐาน)
             let colorZone = 'green'; // 'green', 'yellow', 'red'
@@ -625,19 +639,17 @@
             if (state.mode === 'speed') {
                 subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ความเร็วปัจจุบัน (GPS SPEED)`;
                 
-                // ตั้งค่าปุ่มหน่วย
+                // ตั้งค่าปุ่มหน่วยทั้ง 3 ปุ่ม (km/h, mph, m/s)
                 unitBtn1.textContent = 'km/h';
                 unitBtn2.textContent = 'mph';
-                if (state.speedUnit === 'kmh') {
-                    unitBtn1.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow border border-slate-600';
-                    unitBtn2.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white';
-                } else {
-                    unitBtn2.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow border border-slate-600';
-                    unitBtn1.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white';
-                }
+                unitBtn3.textContent = 'm/s';
+                unitBtn3.classList.remove('hidden');
 
-                // ตั้งค่าเงา 7-segment (888) และค่าตัวเลข
-                ghostEl.textContent = '888';
+                unitBtn1.className = state.speedUnit === 'kmh' ? activeClass : inactiveClass;
+                unitBtn2.className = state.speedUnit === 'mph' ? activeClass : inactiveClass;
+                unitBtn3.className = state.speedUnit === 'ms' ? activeClass : inactiveClass;
+
+                // แสดงค่าตัวเลขหลัก
                 mainValEl.textContent = displaySpeed;
 
                 // ล้างคลาสสีเดิม
@@ -667,13 +679,27 @@
                     gaugeCardEl.classList.add('border-rose-500/70');
                 }
 
-                // อัปเดตแถบวัดระดับ (Progress Bar)
-                const maxScale = state.speedUnit === 'kmh' ? 160 : 100;
-                const midScale = state.speedUnit === 'kmh' ? `${state.yellowThresholdKmh} km/h` : `${Math.round(state.yellowThresholdKmh * 0.621371)} mph`;
-                const maxLabel = state.speedUnit === 'kmh' ? '160+ km/h' : '100+ mph';
-                const pct = Math.min(100, Math.max(0, (displaySpeed / maxScale) * 100));
+                // อัปเดตแถบวัดระดับ (Progress Bar) ตามหน่วยที่เลือก
+                let currentNumericSpeed, maxScale, midScale, maxLabel;
+                if (state.speedUnit === 'kmh') {
+                    currentNumericSpeed = speedKmh;
+                    maxScale = 160;
+                    midScale = `${state.yellowThresholdKmh} km/h`;
+                    maxLabel = '160+ km/h';
+                } else if (state.speedUnit === 'mph') {
+                    currentNumericSpeed = speedMph;
+                    maxScale = 100;
+                    midScale = `${Math.round(state.yellowThresholdKmh * 0.621371)} mph`;
+                    maxLabel = '100+ mph';
+                } else {
+                    currentNumericSpeed = speedMsVal;
+                    maxScale = 45;
+                    midScale = `${(state.yellowThresholdKmh / 3.6).toFixed(1)} m/s`;
+                    maxLabel = '45.0+ m/s';
+                }
+                const pct = Math.min(100, Math.max(0, (currentNumericSpeed / maxScale) * 100));
 
-                document.getElementById('bar-label-min').textContent = '0';
+                document.getElementById('bar-label-min').textContent = state.speedUnit === 'ms' ? '0.0' : '0';
                 document.getElementById('bar-label-mid').textContent = midScale;
                 document.getElementById('bar-label-max').textContent = maxLabel;
                 progressBarEl.style.width = `${pct}%`;
@@ -681,7 +707,7 @@
                 // อัปเดตการ์ดด้านล่าง
                 document.getElementById('max-label').textContent = 'ความเร็วสูงสุด';
                 document.getElementById('max-digital-value').textContent = maxSpeedVal;
-                document.getElementById('max-unit-label').textContent = state.speedUnit === 'kmh' ? 'km/h' : 'mph';
+                document.getElementById('max-unit-label').textContent = getSpeedUnitLabel(state.speedUnit);
 
                 document.getElementById('secondary-label').textContent = 'ระดับความสูง';
                 document.getElementById('secondary-digital-value').textContent = displayAlt;
@@ -694,20 +720,15 @@
                 // ==========================================
                 subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> ความสูงจากระดับน้ำทะเล (ALTITUDE)`;
 
-                // ตั้งค่าปุ่มหน่วย
+                // ตั้งค่าปุ่มหน่วย (ซ่อนปุ่มที่ 3 ในโหมดความสูง)
                 unitBtn1.textContent = 'เมตร (m)';
                 unitBtn2.textContent = 'ฟุต (ft)';
-                if (state.altUnit === 'm') {
-                    unitBtn1.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow border border-slate-600';
-                    unitBtn2.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white';
-                } else {
-                    unitBtn2.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow border border-slate-600';
-                    unitBtn1.className = 'px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white';
-                }
+                unitBtn3.classList.add('hidden');
 
-                // ปรับจำนวนหลักเงา 7-segment ให้รองรับเลข 4-5 หลัก (เช่น 2565 ม. หรือ 8415 ฟุต)
-                const absAlt = Math.abs(displayAlt);
-                ghostEl.textContent = absAlt >= 1000 ? '8888' : '888';
+                unitBtn1.className = state.altUnit === 'm' ? activeClass : inactiveClass;
+                unitBtn2.className = state.altUnit === 'ft' ? activeClass : inactiveClass;
+
+                // แสดงค่าตัวเลขความสูง
                 mainValEl.textContent = displayAlt;
 
                 // ล้างคลาสสีและใส่สีฟ้า Cyan เรืองแสงสำหรับมาตรวัดความสูง
@@ -725,7 +746,7 @@
                                       : colorZone === 'yellow' ? 'text-[#ffcc00] border-amber-500/40 bg-amber-500/15' 
                                       : 'text-[#00ff66] border-emerald-500/30 bg-emerald-500/15';
                 badgeEl.className = `px-3 py-1 rounded-full text-xs font-semibold border ${speedBadgeColor}`;
-                badgeEl.textContent = `ความเร็ว: ${displaySpeed} ${state.speedUnit === 'kmh' ? 'km/h' : 'mph'}`;
+                badgeEl.textContent = `ความเร็ว: ${displaySpeed} ${getSpeedUnitLabel(state.speedUnit)}`;
 
                 // อัปเดตแถบวัดระดับความสูง (อ้างอิงสูงสุดที่ 2,600 เมตร / 8,500 ฟุต)
                 const maxAltScale = state.altUnit === 'm' ? 2600 : 8500;
@@ -747,7 +768,7 @@
                 document.getElementById('secondary-digital-value').textContent = displaySpeed;
                 const secColorClass = colorZone === 'red' ? 'text-[#ff3333]' : colorZone === 'yellow' ? 'text-[#ffcc00]' : 'text-[#00ff66]';
                 document.getElementById('secondary-digital-value').className = `font-digital-small text-xl sm:text-2xl ${secColorClass}`;
-                document.getElementById('secondary-unit-label').textContent = state.speedUnit === 'kmh' ? 'km/h' : 'mph';
+                document.getElementById('secondary-unit-label').textContent = getSpeedUnitLabel(state.speedUnit);
             }
 
             // อัปเดตพิกัด GPS และทิศทาง
@@ -804,11 +825,11 @@
             const simSpeedKmh = parseFloat(document.getElementById('demo-speed-slider').value);
             const simAltM = parseFloat(document.getElementById('demo-alt-slider').value);
 
-            document.getElementById('demo-speed-label').textContent = `${simSpeedKmh} km/h`;
-            document.getElementById('demo-alt-label').textContent = `${simAltM.toLocaleString()} ม.`;
-
             state.rawSpeedMs = simSpeedKmh / 3.6;
             state.rawAltitudeM = simAltM;
+
+            document.getElementById('demo-speed-label').textContent = `${simSpeedKmh} km/h (${state.rawSpeedMs.toFixed(1)} m/s)`;
+            document.getElementById('demo-alt-label').textContent = `${simAltM.toLocaleString()} ม.`;
 
             if (state.rawSpeedMs > state.maxSpeedMs) {
                 state.maxSpeedMs = state.rawSpeedMs;
