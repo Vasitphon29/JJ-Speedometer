@@ -602,13 +602,13 @@
             const maxSpeedVal = formatSpeedByUnit(state.maxSpeedMs, state.speedUnit);
 
             // แปลงค่าระดับความสูงปัจจุบัน
-            const altM = Math.round(state.rawAltitudeM);
-            const altFt = Math.round(state.rawAltitudeM * 3.2808399);
+            const altM = Math.round(state.rawAltitudeM).toFixed(1);
+            const altFt = Math.round(state.rawAltitudeM * 3.2808399).toFixed(1);
             const displayAlt = state.altUnit === 'm' ? altM : altFt;
 
             // แปลงค่าระดับความสูงสูงสุด
             const maxAltVal = state.hasAltitudeRecord
-                ? (state.altUnit === 'm' ? Math.round(state.maxAltitudeM) : Math.round(state.maxAltitudeM * 3.2808399))
+                ? (state.altUnit === 'm' ? Math.round(state.maxAltitudeM).toFixed(1) : Math.round(state.maxAltitudeM * 3.2808399).toFixed(1))
                 : 0;
 
             // อ้างอิง DOM Elements หลัก
