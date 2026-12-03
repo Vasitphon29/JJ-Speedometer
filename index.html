@@ -576,9 +576,9 @@
         // ==========================================
         function formatSpeedByUnit(speedMs, unit) {
             if (unit === 'kmh') {
-                return Math.round(speedMs * 3.6).toFixed(1);
+                return Math.round(speedMs * 3.6);
             } else if (unit === 'mph') {
-                return Math.round(speedMs * 2.23693629).toFixed(1);
+                return Math.round(speedMs * 2.23693629);
             } else {
                 // หน่วย m/s แสดงทศนิยม 1 ตำแหน่งเสมอ
                 return (Math.round(speedMs * 10) / 10).toFixed(1);
@@ -602,13 +602,13 @@
             const maxSpeedVal = formatSpeedByUnit(state.maxSpeedMs, state.speedUnit);
 
             // แปลงค่าระดับความสูงปัจจุบัน
-            const altM = Math.round(state.rawAltitudeM).toFixed(1);
-            const altFt = Math.round(state.rawAltitudeM * 3.2808399).toFixed(1);
+            const altM = Math.round(state.rawAltitudeM);
+            const altFt = Math.round(state.rawAltitudeM * 3.2808399);
             const displayAlt = state.altUnit === 'm' ? altM : altFt;
 
             // แปลงค่าระดับความสูงสูงสุด
             const maxAltVal = state.hasAltitudeRecord
-                ? (state.altUnit === 'm' ? Math.round(state.maxAltitudeM).toFixed(1) : Math.round(state.maxAltitudeM * 3.2808399).toFixed(1))
+                ? (state.altUnit === 'm' ? Math.round(state.maxAltitudeM) : Math.round(state.maxAltitudeM * 3.2808399))
                 : 0;
 
             // อ้างอิง DOM Elements หลัก
