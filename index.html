@@ -100,9 +100,9 @@
             transform: scaleY(-1);
         }
 
-        /* การเคลื่อนที่ของเข็มหน้าปัดให้นุ่มนวลเหมือนเข็มจริง */
+        /* การเคลื่อนที่ของเข็มหน้าปัดควบคุมด้วย JavaScript requestAnimationFrame แบบ 1 วินาที (1000ms) พอดีเป๊ะ */
         #analog-needle-group {
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
 
         /* ตกแต่ง Range Slider */
@@ -489,7 +489,15 @@
             wakeLock: null,
             isWakeLockActive: false,
             watchId: null,
-            lastRenderedDialUnit: null
+            lastRenderedDialUnit: null,
+
+            // สถานะแอนิเมชันของเข็มวัดความเร็ว (เวลาเคลื่อนที่ 1000ms = 1 วินาทีพอดีเป๊ะ)
+            needleCurrentDeg: 0,
+            needleStartDeg: 0,
+            needleTargetDeg: 0,
+            needleAnimStartTime: null,
+            needleAnimDurationMs: 1000,
+            needleRafId: null
         };
 
         // ==========================================
@@ -981,13 +989,14 @@
                 const pct = Math.min(100, Math.max(0, (currentNumericSpeed / maxScale) * 100));
 
                 const clampedRatio = Math.min(1, Math.max(0, currentNumericSpeed / maxScale));
-                const needleDeg = clampedRatio * 240;
-                const needleGroup = document.getElementById('analog-needle-group');
+                const targetDeg = clampedRatio * 240;
                 const needleBody = document.getElementById('analog-needle-body');
                 const centerDot = document.getElementById('analog-center-dot');
-                if (needleGroup) needleGroup.setAttribute('transform', `rotate(${needleDeg.toFixed(2)}, 200, 200)`);
                 if (needleBody) needleBody.setAttribute('fill', needleHex);
                 if (centerDot) centerDot.setAttribute('fill', needleHex);
+
+                // สั่งแอนิเมชันเข็มให้เคลื่อนที่ไปยังมุมเป้าหมายในเวลา 1 วินาที (1000ms) พอดีเป๊ะ
+                animateNeedleTo(targetDeg);
 
                 document.getElementById('bar-label-min').textContent = state.speedUnit === 'ms' ? '0.0' : '0';
                 document.getElementById('bar-label-mid').textContent = midScale;
@@ -1065,6 +1074,43 @@
                 document.getElementById('heading-display').textContent = `ทิศทาง: ${deg}° (${getCardinalDirection(deg)})`;
             } else {
                 document.getElementById('heading-display').textContent = 'ทิศทาง: --°';
+            }
+        }
+
+        // ฟังก์ชันแอนิเมชันเข็มวัดความเร็วแบบ 1 วินาที (1000ms) พอดีเป๊ะ ด้วย requestAnimationFrame
+        // อัตราเร็วเชิงมุม (องศา/วินาที) จะแปรผันตามระยะห่างของความเร็วที่เปลี่ยนไป: เปลี่ยนน้อยขยับช้า เปลี่ยนมากขยับเร็ว
+        function animateNeedleTo(targetDeg) {
+            const needleGroup = document.getElementById('analog-needle-group');
+            if (!needleGroup) return;
+
+            // หากค่าเป้าหมายเปลี่ยนไปจากเดิม ให้เริ่มนับรอบ 1000ms ใหม่จากมุมปัจจุบันของเข็มทันที
+            if (Math.abs(targetDeg - state.needleTargetDeg) > 0.01) {
+                state.needleStartDeg = state.needleCurrentDeg;
+                state.needleTargetDeg = targetDeg;
+                state.needleAnimStartTime = performance.now();
+
+                if (state.needleRafId === null) {
+                    const step = (now) => {
+                        const elapsed = now - state.needleAnimStartTime;
+                        const progress = Math.min(1, Math.max(0, elapsed / state.needleAnimDurationMs));
+
+                        // เคลื่อนที่ด้วยอัตราเร็วคงที่ตลอด 1.000 วินาที (Linear Velocity = Δθ / 1.0s)
+                        state.needleCurrentDeg = state.needleStartDeg + (state.needleTargetDeg - state.needleStartDeg) * progress;
+                        needleGroup.setAttribute('transform', `rotate(${state.needleCurrentDeg.toFixed(2)}, 200, 200)`);
+
+                        if (progress < 1) {
+                            state.needleRafId = requestAnimationFrame(step);
+                        } else {
+                            state.needleCurrentDeg = state.needleTargetDeg;
+                            needleGroup.setAttribute('transform', `rotate(${state.needleCurrentDeg.toFixed(2)}, 200, 200)`);
+                            state.needleRafId = null;
+                        }
+                    };
+                    state.needleRafId = requestAnimationFrame(step);
+                }
+            } else if (state.needleRafId === null) {
+                state.needleCurrentDeg = targetDeg;
+                needleGroup.setAttribute('transform', `rotate(${targetDeg.toFixed(2)}, 200, 200)`);
             }
         }
 
