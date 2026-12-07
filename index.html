@@ -12,14 +12,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
   <!-- Digital-7 Mono Font for Large Speed & Altitude Readouts -->
   <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
-
+  <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
   <style>
+    @import url('https://fonts.cdnfonts.com/css/race-sport-free');
     :root {
-      --font-digital: 'Digital-7 Mono', 'Courier New', monospace;
-      --font-dial: 'Exo 2', sans-serif;
+      --font-digital: 'alarm clock','Digital-7 Mono', 'Courier New', monospace;
+      --font-dial: "Race Sport Free",'Exo 2', sans-serif;
       --font-ui: 'Prompt', 'Exo 2', sans-serif;
     }
 
@@ -67,17 +68,17 @@
 
     /* Subtle neon glow effects without thickening the strokes */
     .speed-green {
-      color: #06feac;
-      text-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+      color: #02ffab;
+      text-shadow: 0 0 8px rgba(7, 248, 168, 0.35);
     }
 
     .speed-yellow {
-      color: #facc15;
+      color: #fcd123;
       text-shadow: 0 0 8px rgba(250, 204, 21, 0.35);
     }
 
     .speed-red {
-      color: #ef4444;
+      color: #fa4545;
       text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
     }
 
@@ -317,13 +318,13 @@
         <!-- Responsive Square Analog Dial Container -->
         <div class="relative w-full max-w-[442px] aspect-square flex items-center justify-center my-1">
           <!-- High-DPI Canvas for Crisp Analog Gauge & Smooth 60fps 1-Second Needle Sweep -->
-          <canvas id="speedometer-canvas" class="w-full h-full block"></canvas>
+          <canvas id="speedometer-canvas" class="w-full h-full block" style="width: 100%; height: 100%;"></canvas>
 
           <!-- Large Digital Speed Readout Positioned Cleanly in the Lower Opening (Wider, Balanced, Non-overlapping) -->
-          <div class="absolute bottom-[10.5%] left-1/2 -translate-x-1/2 w-[138px] sm:w-[156px] digital-housing rounded-xl px-3 py-1.5 z-10">
+          <div class="absolute bottom-[11.5%] left-1/2 -translate-x-1/2 w-[180px] sm:w-[180px] digital-housing rounded-xl px-3 py-1.5 z-10">
             <div class="flex items-baseline justify-end w-full overflow-hidden">
               <!-- Live Digital Speed (Right-aligned so rightmost digit sits flush right, 1 decimal place) -->
-              <span id="digital-speed-display" class="font-digital digital-slim text-[36px] sm:text-[42px] speed-green leading-none text-right block w-full">
+              <span id="digital-speed-display" class="font-digital digital-slim text-[50px] sm:text-[55px] speed-green leading-none text-right block w-full">
                 0.0
               </span>
             </div>
@@ -444,7 +445,7 @@
      *    - Starts at 8 o'clock (150 degrees in standard canvas coordinates, where 0° is 3 o'clock)
      *    - Sweeps clockwise 240 degrees to 4 o'clock (390 degrees / 30 degrees)
      * 2. Vehicle & Unit Scales:
-     *    - Car:        0-180 km/h (step 20), 0-110 mph (step 10), 0-50 m/s (major 10, minor 5)
+     *    - Car:        0-160 km/h (step 20), 0-100 mph (step 10), 0-50 m/s (major 10, minor 5)
      *    - Motorcycle: 0-140 km/h (step 20), 0-90 mph (step 10), 0-45 m/s (step 5)
      *    - Truck:      0-120 km/h (step 20), 0-80 mph (step 10), 0-40 m/s (step 5)
      *    - Bicycle:    0-60 km/h (redline >=40, step 10), 0-40 mph (redline >=30, step 5), 0-18 m/s (redline >=12, step 2)
@@ -489,14 +490,14 @@
     // Dial scale configurations per vehicle and unit
     const DIAL_CONFIGS = {
       car: {
-        kmh: { max: 180, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: null, unitLabel: 'km/h' },
+        kmh: { max: 200, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: null, unitLabel: 'km/h' },
         mph: { max: 120, majorStep: 20, midStep: 5,  minorStep: 1, smallNumberStep: 10, unitLabel: 'mph' },
-        ms:  { max: 50,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: 5,    unitLabel: 'm/s' }
+        ms:  { max: 60,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: 5,    unitLabel: 'm/s' }
       },
       motorcycle: {
-        kmh: { max: 120, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: 10, unitLabel: 'km/h' },
-        mph: { max: 80,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: null, unitLabel: 'mph' },
-        ms:  { max: 35,  majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'm/s' }
+        kmh: { max: 140, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: 10, unitLabel: 'km/h' },
+        mph: { max: 90,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: null, unitLabel: 'mph' },
+        ms:  { max: 40,  majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'm/s' }
       },
       truck: {
         kmh: { max: 120, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: 10, unitLabel: 'km/h' },
@@ -504,9 +505,9 @@
         ms:  { max: 40,  majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'm/s' }
       },
       bicycle: {
-        kmh: { max: 60, majorStep: 10, midStep: 5,    minorStep: 1, smallNumberStep: 5, unitLabel: 'km/h', fixedRedline: 40 },
+        kmh: { max: 60, majorStep: 10, midStep: 5,    minorStep: 1, smallNumberStep: 5, unitLabel: 'km/h', fixedRedline: 45 },
         mph: { max: 40, majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'mph',  fixedRedline: 30 },
-        ms:  { max: 18, majorStep: 2,  midStep: 1,    minorStep: 1, smallNumberStep: null, unitLabel: 'm/s',  fixedRedline: 12 }
+        ms:  { max: 20, majorStep: 2,  midStep: 1,    minorStep: 1, smallNumberStep: null, unitLabel: 'm/s',  fixedRedline: 15 }
       }
     };
 
@@ -797,8 +798,8 @@
       }
 
       // 4. Dial Numbers using Exo 2 Regular (400), sized & spaced so text NEVER overlaps
-      const majorFontSize = Math.round(size * 0.066); // Large, crisp, balanced Exo 2 Regular
-      const smallFontSize = Math.round(size * 0.041); // Distinct smaller font for 5-ending numbers on Car m/s
+      const majorFontSize = Math.round(size * 0.056); // Large, crisp, balanced Exo 2 Regular
+      const smallFontSize = Math.round(size * 0.036); // Distinct smaller font for 5-ending numbers on Car m/s
       const majorLabelR = radius * 0.685;
       const smallLabelR = radius * 0.725;
 
@@ -820,14 +821,14 @@
         const isRedZone = val >= redlineVal - 0.0001;
 
         if (isMajor) {
-          ctx.font = `400 ${majorFontSize}px "Exo 2", sans-serif`;
+          ctx.font = `400 ${majorFontSize}px  "Race Sport Free", "Exo 2", sans-serif`;
           ctx.fillStyle = isRedZone ? '#f87171' : '#f1f5f9';
           const lx = cx + Math.cos(rad) * majorLabelR;
           const ly = cy + Math.sin(rad) * majorLabelR;
           ctx.fillText(String(Math.round(val)), lx, ly);
         } else if (isSmallNum) {
           // Small numbers ending in 5 (5, 15, 25, 35, 45) for Car m/s scale
-          ctx.font = `400 ${smallFontSize}px "Exo 2", sans-serif`;
+          ctx.font = `400 ${smallFontSize}px "Race Sport Free","Exo 2", sans-serif`;
           ctx.fillStyle = isRedZone ? '#fca5a5' : '#94a3b8';
           const lx = cx + Math.cos(rad) * smallLabelR;
           const ly = cy + Math.sin(rad) * smallLabelR;
