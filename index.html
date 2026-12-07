@@ -8,19 +8,18 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts: Kanit สำหรับภาษาไทยที่อ่านง่ายสมัยใหม่ -->
+    <!-- Google Fonts: Kanit สำหรับภาษาไทย, Orbitron และ Exo 2 (ตัวปกติ) สำหรับตัวเลขบนหน้าปัดเข็ม -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
     
     <!-- DSEG7 Classic Font (7-Segment Digital Display) จาก CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
-    <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
+    
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        @import url('https://fonts.cdnfonts.com/css/alarm-clock');
         /* ตั้งค่าฟอนต์หลัก */
         body {
             font-family: 'Kanit', sans-serif;
@@ -29,20 +28,25 @@
             overflow-x: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-        }
-
-        /* ฟอนต์ตัวเลข Digital 7-Segment */
+        /* ฟอนต์ตัวเลข Digital 7-Segment (ตัวบางปกติ) */
         .font-digital {
-            font-family: 'alarm clock', 'Orbitron', monospace;
-            font-weight: 200;
-            font-size: 5rem;
-            letter-spacing: -0.02em;
+            font-family: 'DSEG7-Classic', 'Orbitron', monospace;
+            font-weight: 400;
+            font-style: normal;
+            letter-spacing: 0.02em;
         }
 
         .font-digital-small {
-            font-family: 'alarm clock', 'Orbitron', monospace;
+            font-family: 'DSEG7-Classic', 'Orbitron', monospace;
             font-weight: 400;
-            font-size: 3rem;
+            font-style: normal;
+        }
+
+        /* ฟอนต์ Exo 2 ตัวปกติสำหรับตัวเลขบนหน้าปัดเข็ม */
+        .font-exo2 {
+            font-family: 'Exo 2', sans-serif;
+            font-style: normal;
+            font-weight: 500;
         }
 
         /* พื้นหลังตารางสไตล์ Cockpit / HUD */
@@ -96,6 +100,11 @@
             transform: scaleY(-1);
         }
 
+        /* การเคลื่อนที่ของเข็มหน้าปัดให้นุ่มนวลเหมือนเข็มจริง */
+        #analog-needle-group {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         /* ตกแต่ง Range Slider */
         input[type="range"] {
             -webkit-appearance: none;
@@ -108,29 +117,27 @@
             height: 8px;
             border-radius: 999px;
             background: #1e293b;
-            border: 1px solid #334155;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            height: 22px;
             width: 22px;
+            height: 22px;
             border-radius: 50%;
-            background: #00ff66;
-            box-shadow: 0 0 10px rgba(0, 255, 102, 0.8);
-            margin-top: -8px;
-            border: 2px solid #0f172a;
+            background: #10b981;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
         }
     </style>
 </head>
-<body class="bg-cockpit-grid min-h-screen flex flex-col justify-between transition-colors duration-500" id="app-body">
+<body class="bg-cockpit-grid min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-black">
 
-    <!-- Container หลักที่รองรับการกลับด้านสำหรับโหมด HUD Mirror -->
+    <!-- Wrapper หลักที่รองรับการกลับด้านสะท้อนกระจก (HUD Mirror) -->
     <div id="hud-wrapper" class="flex-1 flex flex-col justify-between max-w-4xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 transition-transform duration-300">
         
-        <!-- 1. แถบสถานะด้านบน (Top Status & Utility Bar) -->
-        <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 backdrop-blur-md border border-slate-800/90 rounded-2xl px-3.5 py-2.5 shadow-lg">
+        <!-- 1. แถบสถานะด้านบน (Top Telemetry & Controls) -->
+        <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl px-3.5 py-2.5 shadow-lg">
             <!-- สถานะสัญญาณ GPS -->
             <div class="flex items-center gap-2.5">
                 <div class="relative flex h-3 w-3">
@@ -139,72 +146,154 @@
                 </div>
                 <div>
                     <div id="gps-status-text" class="text-xs sm:text-sm font-medium text-amber-400 leading-tight">กำลังค้นหาสัญญาณ GPS...</div>
-                    <div id="gps-accuracy-text" class="text-[11px] text-slate-400 leading-tight">ความแม่นยำ: รอข้อมูล</div>
+                    <div id="gps-accuracy-text" class="text-[11px] text-slate-400">ความแม่นยำ: รอสัญญาณดาวเทียม</div>
                 </div>
             </div>
 
-            <!-- ปุ่มเครื่องมือด่วน: Demo Mode, HUD Mirror, Wake Lock, Settings -->
+            <!-- ปุ่มเครื่องมือด่วน (โหมดจำลอง / สะท้อนกระจก / ล็อกหน้าจอ / ตั้งค่าสี) -->
             <div class="flex items-center gap-1.5 sm:gap-2">
                 <!-- ปุ่มโหมดจำลอง (Demo Mode) -->
-                <button id="btn-demo" onclick="toggleDemoMode()" title="เปิด/ปิด โหมดจำลองค่า" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all active:scale-95">
-                    <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i>
+                <button id="btn-demo" onclick="toggleDemoMode()" title="ทดสอบจำลองความเร็วและความสูง" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
+                    <i data-lucide="play-circle" class="w-4 h-4 text-emerald-400"></i>
                     <span class="hidden sm:inline">โหมดจำลอง</span>
-                    <span class="sm:hidden">จำลอง</span>
                 </button>
 
-                <!-- ปุ่มสะท้อนกระจก (HUD Mirror) -->
-                <button id="btn-mirror" onclick="toggleMirrorMode()" title="สะท้อนกระจกหน้ารถ (HUD)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all active:scale-95">
-                    <i data-lucide="flip-vertical-2" class="w-4 h-4"></i>
+                <!-- ปุ่ม HUD Mirror สะท้อนกระจกหน้ารถ -->
+                <button id="btn-mirror" onclick="toggleMirrorMode()" title="โหมดสะท้อนกระจกหน้ารถ (HUD Mirror)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
+                    <i data-lucide="flip-vertical" class="w-4 h-4"></i>
                 </button>
 
                 <!-- ปุ่มป้องกันหน้าจอดับ (Wake Lock) -->
-                <button id="btn-wakelock" onclick="toggleWakeLock()" title="ป้องกันหน้าจอดับอัตโนมัติ" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all active:scale-95">
+                <button id="btn-wakelock" onclick="toggleWakeLock()" title="เปิดหน้าจอค้างไว้ตลอดเวลา" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
                     <i data-lucide="sun" id="wakelock-icon" class="w-4 h-4"></i>
                 </button>
 
                 <!-- ปุ่มตั้งค่าเกณฑ์สีความเร็ว -->
-                <button onclick="openSettingsModal()" title="ตั้งค่าเกณฑ์สีความเร็ว" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all active:scale-95">
+                <button onclick="openSettingsModal()" title="ตั้งค่าเกณฑ์สีความเร็ว" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
             </div>
         </header>
 
-        <!-- 2. ปุ่มสลับโหมดหลักขนาดใหญ่ (2 Main Mode Tabs) -->
-        <nav class="grid grid-cols-2 gap-2.5 sm:gap-4 my-3 sm:my-4 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 shadow-inner">
-            <button id="tab-speed" onclick="switchMode('speed')" class="flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-3.5 px-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
-                <i data-lucide="gauge" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                <span>วัดความเร็ว GPS</span>
-            </button>
-            <button id="tab-altitude" onclick="switchMode('altitude')" class="flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-3.5 px-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
-                <i data-lucide="mountain" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                <span>ระดับความสูง GPS</span>
-            </button>
+        <!-- 2. ปุ่มสลับ 2 โหมดหลัก (Mode Switcher Tabs) -->
+        <nav class="my-3 sm:my-4">
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-inner">
+                <button id="tab-speed" onclick="switchMode('speed')" class="flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-3.5 px-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
+                    <i data-lucide="gauge" class="w-5 h-5"></i>
+                    <span>โหมดวัดความเร็ว GPS</span>
+                </button>
+                <button id="tab-altitude" onclick="switchMode('altitude')" class="flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-3.5 px-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+                    <i data-lucide="mountain" class="w-5 h-5"></i>
+                    <span>โหมดวัดระดับความสูง GPS</span>
+                </button>
+            </div>
         </nav>
 
-        <!-- 3. หน้าปัดแสดงผลหลัก (Main Digital Gauge Display) -->
-        <main class="flex-1 flex flex-col items-center justify-center relative my-1">
-            <div id="gauge-card" class="w-full bg-slate-950/85 border-2 border-slate-800/90 rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center transition-colors duration-300">
+        <!-- 3. หน้าปัดแสดงผลหลัก (Main Display Card) -->
+        <main class="flex-1 flex flex-col items-center justify-center my-1">
+            <div id="gauge-card" class="w-full relative bg-slate-950/90 border border-slate-800/90 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col items-center justify-between overflow-hidden transition-colors duration-300">
                 
-                <!-- แถบไฟสถานะด้านบนสุดของหน้าปัด -->
+                <!-- แถบไฟสถานะด้านบนของการ์ด -->
                 <div id="top-accent-bar" class="absolute top-0 left-0 right-0 h-1.5 bg-[#00ff66] shadow-[0_0_15px_#00ff66] transition-all duration-300"></div>
 
-                <!-- หัวข้อโหมด & ป้ายเตือนระดับความเร็ว -->
-                <div class="w-full flex items-center justify-between mb-2 sm:mb-4">
+                <!-- หัวข้อโหมด & ปุ่มสลับหน้าปัด (ดิจิทัล / หน้าปัดเข็ม) & ป้ายเตือนระดับความเร็ว -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-4">
                     <span id="mode-subtitle" class="text-xs sm:text-sm uppercase tracking-wider text-slate-400 font-medium flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
                         ความเร็วปัจจุบัน (SPEED)
                     </span>
+
+                    <!-- ปุ่มสลับสไตล์หน้าปัด (แสดงเฉพาะโหมดวัดความเร็ว) -->
+                    <div id="gauge-style-switcher" class="flex items-center bg-slate-900/95 p-1 rounded-xl border border-slate-800 shadow-inner">
+                        <button id="style-btn-digital" onclick="setGaugeStyle('digital')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+                            <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+                            <span>ตัวเลขดิจิทัล</span>
+                        </button>
+                        <button id="style-btn-analog" onclick="setGaugeStyle('analog')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                            <span>หน้าปัดเข็ม</span>
+                        </button>
+                    </div>
+
                     <span id="speed-zone-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-[#00ff66] border border-emerald-500/30 transition-all">
                         ความเร็วปกติ
                     </span>
                 </div>
 
-                <!-- พื้นที่ตัวเลขขนาดใหญ่มากแบบ 7-Segment Digital (ไม่มีเงา 888 ด้านหลัง) -->
-                <div class="relative flex items-center justify-center my-4 sm:my-6 min-h-[7.5rem] sm:min-h-[8.5rem] md:min-h-[14rem] w-full select-none">
+                <!-- 1) มุมมองตัวเลขขนาดใหญ่มากแบบ 7-Segment Digital (ไม่มีเงา 888 ด้านหลัง) -->
+                <div id="digital-display-container" class="hidden relative flex items-center justify-center my-4 sm:my-6 min-h-[5.5rem] sm:min-h-[8.5rem] md:min-h-[11rem] w-full select-none">
                     <!-- ตัวเลขจริงที่เรืองแสง -->
-                    <div id="main-digital-value" class="font-digital glow-green text-[9.5rem] sm:text-[12.5rem] md:text-[15.5rem] leading-none tracking-tight transition-colors duration-200">
+                    <div id="main-digital-value" class="font-digital glow-green text-[5.2rem] sm:text-[8.5rem] md:text-[11rem] leading-none tracking-tight transition-colors duration-200">
                         0
                     </div>
+                </div>
+
+                <!-- 2) มุมมองหน้าปัดเข็ม (Analog Gauge SVG: เริ่ม 0 ที่ 8 นาฬิกา หมุนตามเข็ม 240° ไปสุดที่ 4 นาฬิกา) -->
+                <div id="analog-display-container" class="relative flex items-center justify-center my-1 sm:my-2 w-full max-w-[340px] sm:max-w-[410px] md:max-w-[440px] aspect-square select-none">
+                    <svg id="analog-gauge-svg" viewBox="0 0 400 400" class="w-full h-full overflow-visible drop-shadow-[0_0_25px_rgba(0,0,0,0.85)]">
+                        <defs>
+                            <!-- แสงเรืองของเข็มและเส้นขอบ -->
+                            <filter id="needleGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <filter id="redlineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <radialGradient id="dialBgGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#0f172a" />
+                                <stop offset="72%" stop-color="#070b14" />
+                                <stop offset="94%" stop-color="#03050a" />
+                                <stop offset="100%" stop-color="#1e293b" />
+                            </radialGradient>
+                            <radialGradient id="centerCapGrad" cx="40%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#475569" />
+                                <stop offset="55%" stop-color="#1e293b" />
+                                <stop offset="100%" stop-color="#090d16" />
+                            </radialGradient>
+                        </defs>
+
+                        <!-- พื้นหลังวงกลมหน้าปัดและวงแหวนขอบ -->
+                        <circle cx="200" cy="200" r="192" fill="url(#dialBgGrad)" stroke="#1e293b" stroke-width="3" />
+                        <circle cx="200" cy="200" r="184" fill="none" stroke="#0f172a" stroke-width="2" />
+
+                        <!-- เลเยอร์สำหรับวาดแถบโค้ง (Track & Redline Arc) แบบไดนามิก -->
+                        <g id="analog-arcs-layer"></g>
+
+                        <!-- เลเยอร์สำหรับวาดขีดสเกลและตัวเลขฟอนต์ Exo 2 แบบไดนามิก -->
+                        <g id="analog-ticks-layer"></g>
+
+                        <!-- ป้ายกำกับด้านบนหน้าปัด (เลื่อนลงมาให้อยู่ในพื้นที่ว่างระหว่างตัวเลขบนสุดกับแกนกลางเข็ม ไม่ทับกับตัวเลข) -->
+                        <text x="200" y="136" text-anchor="middle" class="font-exo2" fill="#475569" style="font-size: 10.5px; letter-spacing: 0.14em;">GPS SPEEDOMETER</text>
+
+                        <!-- ช่องแสดงตัวเลขดิจิทัล 7-Segment และหน่วยวัดในช่องว่างด้านล่าง (ตำแหน่ง 6 นาฬิกา ระหว่าง 8 นาฬิกา ถึง 4 นาฬิกา) -->
+                        <g transform="translate(200, 312)">
+                            <rect x="-64" y="-32" width="128" height="64" rx="14" fill="#050811" stroke="#1e293b" stroke-width="1.5" />
+                            <text id="analog-digital-readout" x="0" y="5" text-anchor="middle" class="font-digital" fill="#00ff66" style="font-size: 27px;">0</text>
+                            <text id="analog-unit-readout" x="0" y="24" text-anchor="middle" class="font-exo2" fill="#94a3b8" style="font-size: 13px; font-weight: 500; letter-spacing: 0.05em;">km/h</text>
+                        </g>
+
+                        <!-- ชุดเข็มวัดความเร็ว (จุดหมุนอยู่ที่ 200, 200; ตั้งต้น rotate(0) ชี้ที่ตำแหน่ง 8 นาฬิกา = มุม 150° ในพิกัด SVG) -->
+                        <g id="analog-needle-group" transform="rotate(0, 200, 200)" filter="url(#needleGlow)">
+                            <!-- หางเข็มด้านตรงข้าม (ชี้ไปทาง 2 นาฬิกา = มุม -30°) -->
+                            <polygon id="analog-needle-tail" points="203.5,202 196.5,202 227,178 231,182" fill="#334155" />
+                            <!-- ตัวเข็มหลักชี้ไปที่ตำแหน่ง 8 นาฬิกา (มุม 150°: cos150=-0.866, sin150=0.500 -> ปลายที่ 58, 282) -->
+                            <polygon id="analog-needle-body" points="197.8,196.1 202.2,203.9 60.5,283.2 58.3,279.3" fill="#00ff66" />
+                            <!-- เส้นแกนกลางเข็มเพิ่มมิติ -->
+                            <line x1="200" y1="200" x2="62" y2="279.7" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.2" stroke-linecap="round" />
+                        </g>
+
+                        <!-- ฝาครอบแกนกลางเข็ม -->
+                        <circle cx="200" cy="200" r="21" fill="url(#centerCapGrad)" stroke="#334155" stroke-width="2" />
+                        <circle id="analog-center-dot" cx="200" cy="200" r="7" fill="#00ff66" />
+                    </svg>
                 </div>
 
                 <!-- ปุ่มสลับหน่วยวัด (Unit Switcher) ขนาดใหญ่กดง่าย รองรับ 3 หน่วยในโหมดความเร็ว และ 2 หน่วยในโหมดความสูง -->
@@ -224,8 +313,8 @@
                 <div class="w-full max-w-md mt-6 sm:mt-8">
                     <div class="flex justify-between text-[11px] text-slate-400 mb-1.5 font-medium">
                         <span id="bar-label-min">0</span>
-                        <span id="bar-label-mid">60 km/h</span>
-                        <span id="bar-label-max">140+ km/h</span>
+                        <span id="bar-label-mid">100 km/h</span>
+                        <span id="bar-label-max">200 km/h</span>
                     </div>
                     <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
                         <div id="level-progress-bar" class="h-full rounded-full bg-[#00ff66] shadow-[0_0_10px_#00ff66] transition-all duration-200" style="width: 0%;"></div>
@@ -248,14 +337,14 @@
                 <!-- ตัวเลื่อนจำลองความเร็ว -->
                 <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
                     <div class="flex justify-between text-xs mb-2">
-                        <span class="text-slate-400">จำลองความเร็ว:</span>
+                        <span class="text-slate-400">จำลองความเร็ว (0 - 216 km/h / 60 m/s):</span>
                         <span id="demo-speed-label" class="font-bold text-emerald-400">0 km/h</span>
                     </div>
-                    <input type="range" id="demo-speed-slider" min="0" max="180" value="0" oninput="handleDemoInput()" class="w-full">
+                    <input type="range" id="demo-speed-slider" min="0" max="216" value="0" oninput="handleDemoInput()" class="w-full">
                     <div class="flex justify-between text-[10px] text-slate-500 mt-1">
                         <span>0 (เขียว)</span>
-                        <span id="demo-yellow-hint">61 (เหลือง)</span>
-                        <span id="demo-red-hint">101+ (แดง)</span>
+                        <span id="demo-yellow-hint">110 (เหลือง)</span>
+                        <span id="demo-red-hint">120+ (แดง)</span>
                     </div>
                 </div>
 
@@ -336,24 +425,24 @@
                 <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
                     <label class="flex items-center justify-between text-sm font-medium text-[#ffcc00] mb-2">
                         <span>เริ่มเปลี่ยนเป็นสีเหลือง (ความเร็วปานกลาง)</span>
-                        <span id="setting-yellow-val" class="font-bold">61 km/h</span>
+                        <span id="setting-yellow-val" class="font-bold">110 km/h</span>
                     </label>
-                    <input type="range" id="input-yellow-threshold" min="20" max="120" value="61" oninput="updateSettingsPreview()" class="w-full">
+                    <input type="range" id="input-yellow-threshold" min="20" max="150" value="110" oninput="updateSettingsPreview()" class="w-full">
                 </div>
 
                 <!-- เกณฑ์สีแดง -->
                 <div class="bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
                     <label class="flex items-center justify-between text-sm font-medium text-[#ff3333] mb-2">
                         <span>เริ่มเปลี่ยนเป็นสีแดง (ความเร็วสูง/เตือน)</span>
-                        <span id="setting-red-val" class="font-bold">101 km/h</span>
+                        <span id="setting-red-val" class="font-bold">120 km/h</span>
                     </label>
-                    <input type="range" id="input-red-threshold" min="40" max="180" value="101" oninput="updateSettingsPreview()" class="w-full">
+                    <input type="range" id="input-red-threshold" min="40" max="190" value="120" oninput="updateSettingsPreview()" class="w-full">
                 </div>
             </div>
 
             <div class="mt-6 flex items-center gap-3">
                 <button onclick="resetDefaultThresholds()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
-                    ค่าเริ่มต้น (61 / 101)
+                    ค่าเริ่มต้น (110 / 120)
                 </button>
                 <button onclick="saveSettings()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-emerald-500/20">
                     บันทึกการตั้งค่า
@@ -374,6 +463,7 @@
         // ==========================================
         const state = {
             mode: 'speed',            // 'speed' หรือ 'altitude'
+            gaugeStyle: 'analog',     // 'digital' หรือ 'analog' (หน้าปัดเข็ม)
             speedUnit: 'kmh',         // 'kmh', 'mph' หรือ 'ms'
             altUnit: 'm',             // 'm' (เมตร) หรือ 'ft' (ฟุต)
             
@@ -392,32 +482,36 @@
             hasAltitudeRecord: false,
 
             // เกณฑ์เปลี่ยนสีความเร็ว (อ้างอิงในหน่วย km/h)
-            yellowThresholdKmh: 61,
-            redThresholdKmh: 101,
+            yellowThresholdKmh: 110,
+            redThresholdKmh: 120,
 
             // โหมดเสริม
             isDemoMode: false,
             isMirrorMode: false,
             wakeLock: null,
             isWakeLockActive: false,
-            watchId: null
+            watchId: null,
+            lastRenderedDialUnit: null
         };
 
         // ==========================================
         // 2. การเริ่มต้นทำงาน (Initialization)
         // ==========================================
         window.onload = function () {
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
             loadSavedThresholds();
+            buildAnalogDial(state.speedUnit);
             initGPS();
             updateUI();
         };
 
-        // โหลดค่าเกณฑ์สีที่ผู้ใช้เคยบันทึกไว้ใน localStorage
+        // โหลดค่าเกณฑ์สีที่ผู้ใช้เคยบันทึกไว้ใน localStorage (ใช้คีย์ v2 เพื่อให้ค่าเริ่มต้นใหม่ 110 / 120 มีผลทันที)
         function loadSavedThresholds() {
             try {
-                const savedYellow = localStorage.getItem('gps_hud_yellow');
-                const savedRed = localStorage.getItem('gps_hud_red');
+                const savedYellow = localStorage.getItem('gps_hud_yellow_v2');
+                const savedRed = localStorage.getItem('gps_hud_red_v2');
                 if (savedYellow) state.yellowThresholdKmh = parseInt(savedYellow, 10);
                 if (savedRed) state.redThresholdKmh = parseInt(savedRed, 10);
             } catch (e) {
@@ -466,16 +560,13 @@
 
             // หากไม่ได้เปิดโหมดจำลอง ให้นำค่าจริงจาก GPS มาคำนวณ
             if (!state.isDemoMode) {
-                // coords.speed มีหน่วยเป็น m/s (อาจเป็น null ถ้ายืนนิ่ง)
                 const speedMs = (coords.speed !== null && coords.speed >= 0) ? coords.speed : 0;
                 state.rawSpeedMs = speedMs;
 
-                // บันทึกความเร็วสูงสุด
                 if (speedMs > state.maxSpeedMs) {
                     state.maxSpeedMs = speedMs;
                 }
 
-                // coords.altitude มีหน่วยเป็นเมตรเหนือระดับน้ำทะเล
                 if (coords.altitude !== null && !isNaN(coords.altitude)) {
                     state.rawAltitudeM = coords.altitude;
                     if (!state.hasAltitudeRecord || coords.altitude > state.maxAltitudeM) {
@@ -518,7 +609,6 @@
             statusText.textContent = title;
             accText.textContent = subtitle;
 
-            // รีเซ็ตคลาสสี
             ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75';
             dot.className = 'relative inline-flex rounded-full h-3 w-3';
             statusText.className = 'text-xs sm:text-sm font-medium leading-tight';
@@ -573,16 +663,187 @@
             updateUI();
         }
 
+        function setGaugeStyle(style) {
+            state.gaugeStyle = style;
+            updateUI();
+        }
+
+        // ==========================================
+        // 4.5 สร้างสเกลและตัวเลขหน้าปัดเข็ม (SVG Analog Dial Builder)
+        // - เริ่มต้น 0 ที่ตำแหน่ง 8 นาฬิกา (120° ทวนเข็มจาก 12 นาฬิกา = มุม 150° ในพิกัด SVG)
+        // - หมุนตามเข็มนาฬิกา 240 องศา ผ่าน 12 นาฬิกา ไปสุดที่ตำแหน่ง 4 นาฬิกา (มุม 390° / 30° ในพิกัด SVG)
+        // ==========================================
+        function buildAnalogDial(unit) {
+            if (state.lastRenderedDialUnit === unit) return;
+            state.lastRenderedDialUnit = unit;
+
+            const arcsLayer = document.getElementById('analog-arcs-layer');
+            const ticksLayer = document.getElementById('analog-ticks-layer');
+            if (!arcsLayer || !ticksLayer) return;
+
+            arcsLayer.innerHTML = '';
+            ticksLayer.innerHTML = '';
+
+            const cx = 200;
+            const cy = 200;
+            const startAngleDeg = 150; // ตำแหน่ง 8 นาฬิกา (0)
+            const sweepAngleDeg = 240; // กวาดตามเข็มนาฬิกา 240 องศา ไปจบที่ 4 นาฬิกา (390 องศา)
+
+            let maxVal, redlineStart, majorStep, minorStep, subMinorStep, showHalfNumbers;
+            if (unit === 'kmh') {
+                // 1. 0-200 km/h, redline >= 120, ตัวเลขเพิ่มทีละ 20
+                maxVal = 200;
+                redlineStart = 120;
+                majorStep = 20;
+                minorStep = 10;
+                subMinorStep = 5;
+                showHalfNumbers = false;
+            } else if (unit === 'mph') {
+                // 2. 0-120 mph, redline >= 80, ตัวเลขเพิ่มทีละ 10
+                maxVal = 120;
+                redlineStart = 80;
+                majorStep = 10;
+                minorStep = 5;
+                subMinorStep = 2.5;
+                showHalfNumbers = false;
+            } else {
+                // 3. 0-60 m/s, redline >= 40, เลขใหญ่ทีละ 10 และเลขเล็กที่ลงท้ายด้วยเลข 5
+                maxVal = 60;
+                redlineStart = 40;
+                majorStep = 10;
+                minorStep = 5;
+                subMinorStep = 1;
+                showHalfNumbers = true;
+            }
+
+            const valueToAngleRad = (val) => {
+                const ratio = val / maxVal;
+                const deg = startAngleDeg + ratio * sweepAngleDeg;
+                return (deg * Math.PI) / 180;
+            };
+
+            const polarToCartesian = (r, angleRad) => ({
+                x: cx + r * Math.cos(angleRad),
+                y: cy + r * Math.sin(angleRad)
+            });
+
+            const describeArc = (r, valStart, valEnd) => {
+                const a1 = valueToAngleRad(valStart);
+                const a2 = valueToAngleRad(valEnd);
+                const p1 = polarToCartesian(r, a1);
+                const p2 = polarToCartesian(r, a2);
+                const deltaDeg = ((valEnd - valStart) / maxVal) * sweepAngleDeg;
+                const largeArcFlag = deltaDeg > 180 ? 1 : 0;
+                return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+            };
+
+            // วาดเส้นโค้งรอบนอก (ช่วงปกติ และช่วง Redline สีแดง)
+            const normalArc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            normalArc.setAttribute('d', describeArc(177, 0, redlineStart));
+            normalArc.setAttribute('fill', 'none');
+            normalArc.setAttribute('stroke', '#334155');
+            normalArc.setAttribute('stroke-width', '5');
+            normalArc.setAttribute('stroke-linecap', 'butt');
+            arcsLayer.appendChild(normalArc);
+
+            const redlineBand = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            redlineBand.setAttribute('d', describeArc(174, redlineStart, maxVal));
+            redlineBand.setAttribute('fill', 'none');
+            redlineBand.setAttribute('stroke', '#ff3333');
+            redlineBand.setAttribute('stroke-width', '9');
+            redlineBand.setAttribute('stroke-opacity', '0.85');
+            redlineBand.setAttribute('filter', 'url(#redlineGlow)');
+            arcsLayer.appendChild(redlineBand);
+
+            // วาดขีดสเกลและตัวเลขฟอนต์ Exo 2 ตัวปกติ
+            const totalSteps = Math.round(maxVal / subMinorStep);
+            for (let i = 0; i <= totalSteps; i++) {
+                const val = Number((i * subMinorStep).toFixed(4));
+                const isRed = val >= redlineStart;
+                const isMajor = Math.abs(val % majorStep) < 0.001 || Math.abs((val % majorStep) - majorStep) < 0.001;
+                const isMinor = !isMajor && (Math.abs(val % minorStep) < 0.001 || Math.abs((val % minorStep) - minorStep) < 0.001);
+
+                const angleRad = valueToAngleRad(val);
+                let innerR, outerR, strokeW, strokeColor;
+
+                if (isMajor) {
+                    innerR = 154;
+                    outerR = 179;
+                    strokeW = 3.2;
+                    strokeColor = isRed ? '#ff3333' : '#f8fafc';
+                } else if (isMinor) {
+                    innerR = 161;
+                    outerR = 179;
+                    strokeW = 2.0;
+                    strokeColor = isRed ? '#ff4d4d' : '#94a3b8';
+                } else {
+                    innerR = 169;
+                    outerR = 179;
+                    strokeW = 1.1;
+                    strokeColor = isRed ? '#b91c1c' : '#475569';
+                }
+
+                const pStart = polarToCartesian(innerR, angleRad);
+                const pEnd = polarToCartesian(outerR, angleRad);
+
+                const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                tick.setAttribute('x1', pStart.x.toFixed(2));
+                tick.setAttribute('y1', pStart.y.toFixed(2));
+                tick.setAttribute('x2', pEnd.x.toFixed(2));
+                tick.setAttribute('y2', pEnd.y.toFixed(2));
+                tick.setAttribute('stroke', strokeColor);
+                tick.setAttribute('stroke-width', strokeW);
+                tick.setAttribute('stroke-linecap', 'round');
+                ticksLayer.appendChild(tick);
+
+                // วาดตัวเลขหลัก (Major Numbers) ด้วยฟอนต์ Exo 2 ตัวปกติ ที่รัศมี 129 (ห่างจากขีดสเกล innerR=154 ไม่ทับกันแน่นอน)
+                if (isMajor) {
+                    const labelPos = polarToCartesian(129, angleRad);
+                    const textEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    textEl.setAttribute('x', labelPos.x.toFixed(2));
+                    textEl.setAttribute('y', labelPos.y.toFixed(2));
+                    textEl.setAttribute('text-anchor', 'middle');
+                    textEl.setAttribute('dominant-baseline', 'central');
+                    textEl.setAttribute('class', 'font-exo2');
+                    textEl.setAttribute('fill', isRed ? '#ff3333' : '#f1f5f9');
+                    textEl.style.fontSize = unit === 'mph' ? '20px' : '22px';
+                    textEl.style.fontWeight = '500';
+                    textEl.style.fontStyle = 'normal';
+                    textEl.textContent = Math.round(val).toString();
+                    ticksLayer.appendChild(textEl);
+                }
+
+                // สำหรับโหมด m/s: วาดเลขเล็กที่ลงท้ายด้วยเลข 5 (5, 15, 25, 35, 45, 55) ที่รัศมี 136 (ห่างจากขีด minor innerR=161 และไม่เบียดตัวเลขใหญ่)
+                if (showHalfNumbers && isMinor) {
+                    const roundedVal = Math.round(val);
+                    if (roundedVal % 10 === 5) {
+                        const subLabelPos = polarToCartesian(136, angleRad);
+                        const subTextEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                        subTextEl.setAttribute('x', subLabelPos.x.toFixed(2));
+                        subTextEl.setAttribute('y', subLabelPos.y.toFixed(2));
+                        subTextEl.setAttribute('text-anchor', 'middle');
+                        subTextEl.setAttribute('dominant-baseline', 'central');
+                        subTextEl.setAttribute('class', 'font-exo2');
+                        subTextEl.setAttribute('fill', isRed ? '#ff6666' : '#94a3b8');
+                        subTextEl.style.fontSize = '13px';
+                        subTextEl.style.fontWeight = '400';
+                        subTextEl.style.fontStyle = 'normal';
+                        subTextEl.textContent = roundedVal.toString();
+                        ticksLayer.appendChild(subTextEl);
+                    }
+                }
+            }
+        }
+
         // ==========================================
         // 5. การคำนวณและอัปเดตหน้าจอแสดงผล (Core Render)
         // ==========================================
         function formatSpeedByUnit(speedMs, unit) {
             if (unit === 'kmh') {
-                return Math.round(speedMs * 3.6);
+                return Math.round(speedMs * 3.6).toString();
             } else if (unit === 'mph') {
-                return Math.round(speedMs * 2.23693629);
+                return Math.round(speedMs * 2.23693629).toString();
             } else {
-                // หน่วย m/s แสดงทศนิยม 1 ตำแหน่งเสมอ
                 return (Math.round(speedMs * 10) / 10).toFixed(1);
             }
         }
@@ -594,27 +855,28 @@
         }
 
         function updateUI() {
-            // แปลงค่าความเร็วปัจจุบันตามหน่วยที่เลือก (km/h และ mph เป็นจำนวนเต็ม, m/s เป็นทศนิยม 1 ตำแหน่ง)
             const speedKmh = state.rawSpeedMs * 3.6;
             const speedMph = state.rawSpeedMs * 2.23693629;
             const speedMsVal = state.rawSpeedMs;
             const displaySpeed = formatSpeedByUnit(state.rawSpeedMs, state.speedUnit);
 
-            // แปลงค่าความเร็วสูงสุดตามหน่วยที่เลือก
             const maxSpeedVal = formatSpeedByUnit(state.maxSpeedMs, state.speedUnit);
 
-            // แปลงค่าระดับความสูงปัจจุบัน
             const altM = Math.round(state.rawAltitudeM);
             const altFt = Math.round(state.rawAltitudeM * 3.2808399);
             const displayAlt = state.altUnit === 'm' ? altM : altFt;
 
-            // แปลงค่าระดับความสูงสูงสุด
             const maxAltVal = state.hasAltitudeRecord
                 ? (state.altUnit === 'm' ? Math.round(state.maxAltitudeM) : Math.round(state.maxAltitudeM * 3.2808399))
                 : 0;
 
-            // อ้างอิง DOM Elements หลัก
             const mainValEl = document.getElementById('main-digital-value');
+            const digitalContainerEl = document.getElementById('digital-display-container');
+            const analogContainerEl = document.getElementById('analog-display-container');
+            const styleSwitcherEl = document.getElementById('gauge-style-switcher');
+            const styleBtnDigital = document.getElementById('style-btn-digital');
+            const styleBtnAnalog = document.getElementById('style-btn-analog');
+
             const subtitleEl = document.getElementById('mode-subtitle');
             const badgeEl = document.getElementById('speed-zone-badge');
             const topBarEl = document.getElementById('top-accent-bar');
@@ -628,21 +890,31 @@
             const activeClass = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all bg-slate-800 text-white shadow border border-slate-600';
             const inactiveClass = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-all text-slate-400 hover:text-white';
 
-            // กำหนดสีตามระดับความเร็ว (อ้างอิงจาก speedKmh เสมอเพื่อความแม่นยำตามมาตรฐาน)
-            let colorZone = 'green'; // 'green', 'yellow', 'red'
+            let colorZone = 'green';
             if (speedKmh >= state.redThresholdKmh) {
                 colorZone = 'red';
             } else if (speedKmh >= state.yellowThresholdKmh) {
                 colorZone = 'yellow';
             }
 
-            // ==========================================
-            // โหมดที่ 1: วัดความเร็ว GPS (Speedometer)
-            // ==========================================
             if (state.mode === 'speed') {
                 subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ความเร็วปัจจุบัน (GPS SPEED)`;
+                styleSwitcherEl.classList.remove('hidden');
+
+                if (state.gaugeStyle === 'analog') {
+                    digitalContainerEl.classList.add('hidden');
+                    analogContainerEl.classList.remove('hidden');
+                    styleBtnAnalog.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    styleBtnDigital.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+                } else {
+                    analogContainerEl.classList.add('hidden');
+                    digitalContainerEl.classList.remove('hidden');
+                    styleBtnDigital.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    styleBtnAnalog.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+                }
+
+                buildAnalogDial(state.speedUnit);
                 
-                // ตั้งค่าปุ่มหน่วยทั้ง 3 ปุ่ม (km/h, mph, m/s)
                 unitBtn1.textContent = 'km/h';
                 unitBtn2.textContent = 'mph';
                 unitBtn3.textContent = 'm/s';
@@ -652,29 +924,38 @@
                 unitBtn2.className = state.speedUnit === 'mph' ? activeClass : inactiveClass;
                 unitBtn3.className = state.speedUnit === 'ms' ? activeClass : inactiveClass;
 
-                // แสดงค่าตัวเลขหลัก
                 mainValEl.textContent = displaySpeed;
+                const analogDigitalReadout = document.getElementById('analog-digital-readout');
+                const analogUnitReadout = document.getElementById('analog-unit-readout');
+                if (analogDigitalReadout) analogDigitalReadout.textContent = displaySpeed;
+                if (analogUnitReadout) analogUnitReadout.textContent = getSpeedUnitLabel(state.speedUnit);
 
-                // ล้างคลาสสีเดิม
                 mainValEl.classList.remove('glow-green', 'glow-yellow', 'glow-red', 'glow-cyan', 'speed-danger-pulse');
                 gaugeCardEl.classList.remove('border-emerald-500/40', 'border-amber-500/50', 'border-rose-500/70');
 
+                let needleHex = '#00ff66';
                 if (colorZone === 'green') {
+                    needleHex = '#00ff66';
                     mainValEl.classList.add('glow-green');
+                    if (analogDigitalReadout) analogDigitalReadout.setAttribute('fill', '#00ff66');
                     topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#00ff66] shadow-[0_0_15px_#00ff66] transition-all duration-300';
                     progressBarEl.className = 'h-full rounded-full bg-[#00ff66] shadow-[0_0_10px_#00ff66] transition-all duration-200';
                     badgeEl.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-[#00ff66] border border-emerald-500/30';
                     badgeEl.textContent = 'ความเร็วปกติ / ปลอดภัย';
                     gaugeCardEl.classList.add('border-slate-800/90');
                 } else if (colorZone === 'yellow') {
+                    needleHex = '#ffcc00';
                     mainValEl.classList.add('glow-yellow');
+                    if (analogDigitalReadout) analogDigitalReadout.setAttribute('fill', '#ffcc00');
                     topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#ffcc00] shadow-[0_0_15px_#ffcc00] transition-all duration-300';
                     progressBarEl.className = 'h-full rounded-full bg-[#ffcc00] shadow-[0_0_10px_#ffcc00] transition-all duration-200';
                     badgeEl.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-[#ffcc00] border border-amber-500/40';
                     badgeEl.textContent = 'ความเร็วปานกลาง';
                     gaugeCardEl.classList.add('border-amber-500/50');
                 } else {
+                    needleHex = '#ff3333';
                     mainValEl.classList.add('glow-red', 'speed-danger-pulse');
+                    if (analogDigitalReadout) analogDigitalReadout.setAttribute('fill', '#ff3333');
                     topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#ff3333] shadow-[0_0_20px_#ff3333] transition-all duration-300';
                     progressBarEl.className = 'h-full rounded-full bg-[#ff3333] shadow-[0_0_12px_#ff3333] transition-all duration-200';
                     badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-[#ff3333] border border-rose-500/50 animate-pulse';
@@ -682,32 +963,39 @@
                     gaugeCardEl.classList.add('border-rose-500/70');
                 }
 
-                // อัปเดตแถบวัดระดับ (Progress Bar) ตามหน่วยที่เลือก
                 let currentNumericSpeed, maxScale, midScale, maxLabel;
                 if (state.speedUnit === 'kmh') {
                     currentNumericSpeed = speedKmh;
-                    maxScale = 160;
-                    midScale = `${maxScale/2}`;
-                    maxLabel = '160';
+                    maxScale = 200;
+                    midScale = '100 km/h';
+                    maxLabel = '200 km/h';
                 } else if (state.speedUnit === 'mph') {
                     currentNumericSpeed = speedMph;
-                    maxScale = 100;
-                    midScale = `${Math.round(maxScale / 2)}`;
-                    maxLabel = '100';
+                    maxScale = 120;
+                    midScale = '60 mph';
+                    maxLabel = '120 mph';
                 } else {
                     currentNumericSpeed = speedMsVal;
-                    maxScale = 45;
-                    midScale = `${(maxScale / 2).toFixed(1)}`;
-                    maxLabel = '45';
+                    maxScale = 60;
+                    midScale = '30.0 m/s';
+                    maxLabel = '60.0 m/s';
                 }
                 const pct = Math.min(100, Math.max(0, (currentNumericSpeed / maxScale) * 100));
+
+                const clampedRatio = Math.min(1, Math.max(0, currentNumericSpeed / maxScale));
+                const needleDeg = clampedRatio * 240;
+                const needleGroup = document.getElementById('analog-needle-group');
+                const needleBody = document.getElementById('analog-needle-body');
+                const centerDot = document.getElementById('analog-center-dot');
+                if (needleGroup) needleGroup.setAttribute('transform', `rotate(${needleDeg.toFixed(2)}, 200, 200)`);
+                if (needleBody) needleBody.setAttribute('fill', needleHex);
+                if (centerDot) centerDot.setAttribute('fill', needleHex);
 
                 document.getElementById('bar-label-min').textContent = state.speedUnit === 'ms' ? '0.0' : '0';
                 document.getElementById('bar-label-mid').textContent = midScale;
                 document.getElementById('bar-label-max').textContent = maxLabel;
                 progressBarEl.style.width = `${pct}%`;
 
-                // อัปเดตการ์ดด้านล่าง
                 document.getElementById('max-label').textContent = 'ความเร็วสูงสุด';
                 document.getElementById('max-digital-value').textContent = maxSpeedVal;
                 document.getElementById('max-unit-label').textContent = getSpeedUnitLabel(state.speedUnit);
@@ -718,12 +1006,11 @@
                 document.getElementById('secondary-unit-label').textContent = state.altUnit === 'm' ? 'ม. (m)' : 'ฟุต (ft)';
 
             } else {
-                // ==========================================
-                // โหมดที่ 2: วัดระดับความสูง GPS (Altimeter)
-                // ==========================================
                 subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> ความสูงจากระดับน้ำทะเล (ALTITUDE)`;
+                styleSwitcherEl.classList.add('hidden');
+                analogContainerEl.classList.add('hidden');
+                digitalContainerEl.classList.remove('hidden');
 
-                // ตั้งค่าปุ่มหน่วย (ซ่อนปุ่มที่ 3 ในโหมดความสูง)
                 unitBtn1.textContent = 'เมตร (m)';
                 unitBtn2.textContent = 'ฟุต (ft)';
                 unitBtn3.classList.add('hidden');
@@ -731,10 +1018,8 @@
                 unitBtn1.className = state.altUnit === 'm' ? activeClass : inactiveClass;
                 unitBtn2.className = state.altUnit === 'ft' ? activeClass : inactiveClass;
 
-                // แสดงค่าตัวเลขความสูง
                 mainValEl.textContent = displayAlt;
 
-                // ล้างคลาสสีและใส่สีฟ้า Cyan เรืองแสงสำหรับมาตรวัดความสูง
                 mainValEl.classList.remove('glow-green', 'glow-yellow', 'glow-red', 'glow-cyan', 'speed-danger-pulse');
                 mainValEl.classList.add('glow-cyan');
                 
@@ -744,14 +1029,12 @@
                 topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#00e5ff] shadow-[0_0_15px_#00e5ff] transition-all duration-300';
                 progressBarEl.className = 'h-full rounded-full bg-[#00e5ff] shadow-[0_0_10px_#00e5ff] transition-all duration-200';
 
-                // แสดงสถานะความเร็วปัจจุบันบน Badge มุมขวาบนเพื่อให้เห็นสีเตือนความเร็วแม้กำลังดูความสูง
                 const speedBadgeColor = colorZone === 'red' ? 'text-[#ff3333] border-rose-500/40 bg-rose-500/15' 
                                       : colorZone === 'yellow' ? 'text-[#ffcc00] border-amber-500/40 bg-amber-500/15' 
                                       : 'text-[#00ff66] border-emerald-500/30 bg-emerald-500/15';
                 badgeEl.className = `px-3 py-1 rounded-full text-xs font-semibold border ${speedBadgeColor}`;
                 badgeEl.textContent = `ความเร็ว: ${displaySpeed} ${getSpeedUnitLabel(state.speedUnit)}`;
 
-                // อัปเดตแถบวัดระดับความสูง (อ้างอิงสูงสุดที่ 2,600 เมตร / 8,500 ฟุต)
                 const maxAltScale = state.altUnit === 'm' ? 2600 : 8500;
                 const midAltLabel = state.altUnit === 'm' ? '1,300 ม.' : '4,250 ฟุต';
                 const maxAltLabel = state.altUnit === 'm' ? '2,600+ ม.' : '8,500+ ฟุต';
@@ -762,7 +1045,6 @@
                 document.getElementById('bar-label-max').textContent = maxAltLabel;
                 progressBarEl.style.width = `${altPct}%`;
 
-                // อัปเดตการ์ดด้านล่าง
                 document.getElementById('max-label').textContent = 'ความสูงสูงสุด';
                 document.getElementById('max-digital-value').textContent = maxAltVal;
                 document.getElementById('max-unit-label').textContent = state.altUnit === 'm' ? 'ม.' : 'ฟุต';
@@ -774,7 +1056,6 @@
                 document.getElementById('secondary-unit-label').textContent = getSpeedUnitLabel(state.speedUnit);
             }
 
-            // อัปเดตพิกัด GPS และทิศทาง
             if (state.latitude !== null && state.longitude !== null) {
                 document.getElementById('coords-display').textContent = `${state.latitude.toFixed(4)}, ${state.longitude.toFixed(4)}`;
             } else if (state.isDemoMode) {
@@ -874,7 +1155,6 @@
 
         async function toggleWakeLock() {
             const btnWake = document.getElementById('btn-wakelock');
-            const iconWake = document.getElementById('wakelock-icon');
 
             if (!('wakeLock' in navigator)) {
                 showToast('เบราว์เซอร์นี้ไม่รองรับการล็อกหน้าจออัตโนมัติ');
@@ -924,7 +1204,6 @@
             let yVal = parseInt(document.getElementById('input-yellow-threshold').value, 10);
             let rVal = parseInt(document.getElementById('input-red-threshold').value, 10);
 
-            // ป้องกันไม่ให้เกณฑ์สีแดงต่ำกว่าเกณฑ์สีเหลือง
             if (rVal <= yVal) {
                 rVal = yVal + 5;
                 document.getElementById('input-red-threshold').value = rVal;
@@ -935,8 +1214,8 @@
         }
 
         function resetDefaultThresholds() {
-            document.getElementById('input-yellow-threshold').value = 61;
-            document.getElementById('input-red-threshold').value = 101;
+            document.getElementById('input-yellow-threshold').value = 110;
+            document.getElementById('input-red-threshold').value = 120;
             updateSettingsPreview();
         }
 
@@ -945,8 +1224,8 @@
             state.redThresholdKmh = parseInt(document.getElementById('input-red-threshold').value, 10);
 
             try {
-                localStorage.setItem('gps_hud_yellow', state.yellowThresholdKmh);
-                localStorage.setItem('gps_hud_red', state.redThresholdKmh);
+                localStorage.setItem('gps_hud_yellow_v2', state.yellowThresholdKmh);
+                localStorage.setItem('gps_hud_red_v2', state.redThresholdKmh);
             } catch (e) {}
 
             updateThresholdHints();
