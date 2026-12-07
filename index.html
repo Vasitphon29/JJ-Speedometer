@@ -67,7 +67,7 @@
 
     /* Subtle neon glow effects without thickening the strokes */
     .speed-green {
-      color: #10b981;
+      color: #06feac;
       text-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
     }
 
@@ -490,21 +490,21 @@
     const DIAL_CONFIGS = {
       car: {
         kmh: { max: 180, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: null, unitLabel: 'km/h' },
-        mph: { max: 110, majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: null, unitLabel: 'mph' },
+        mph: { max: 120, majorStep: 20, midStep: 5,  minorStep: 1, smallNumberStep: 10, unitLabel: 'mph' },
         ms:  { max: 50,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: 5,    unitLabel: 'm/s' }
       },
       motorcycle: {
-        kmh: { max: 140, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: null, unitLabel: 'km/h' },
-        mph: { max: 90,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: null, unitLabel: 'mph' },
-        ms:  { max: 45,  majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'm/s' }
+        kmh: { max: 120, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: 10, unitLabel: 'km/h' },
+        mph: { max: 80,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: null, unitLabel: 'mph' },
+        ms:  { max: 35,  majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'm/s' }
       },
       truck: {
-        kmh: { max: 120, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: null, unitLabel: 'km/h' },
+        kmh: { max: 120, majorStep: 20, midStep: 10, minorStep: 2, smallNumberStep: 10, unitLabel: 'km/h' },
         mph: { max: 80,  majorStep: 10, midStep: 5,  minorStep: 1, smallNumberStep: null, unitLabel: 'mph' },
         ms:  { max: 40,  majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'm/s' }
       },
       bicycle: {
-        kmh: { max: 60, majorStep: 10, midStep: 5,    minorStep: 1, smallNumberStep: null, unitLabel: 'km/h', fixedRedline: 40 },
+        kmh: { max: 60, majorStep: 10, midStep: 5,    minorStep: 1, smallNumberStep: 5, unitLabel: 'km/h', fixedRedline: 40 },
         mph: { max: 40, majorStep: 5,  midStep: null, minorStep: 1, smallNumberStep: null, unitLabel: 'mph',  fixedRedline: 30 },
         ms:  { max: 18, majorStep: 2,  midStep: 1,    minorStep: 1, smallNumberStep: null, unitLabel: 'm/s',  fixedRedline: 12 }
       }
@@ -797,8 +797,8 @@
       }
 
       // 4. Dial Numbers using Exo 2 Regular (400), sized & spaced so text NEVER overlaps
-      const majorFontSize = Math.round(size * 0.056); // Large, crisp, balanced Exo 2 Regular
-      const smallFontSize = Math.round(size * 0.036); // Distinct smaller font for 5-ending numbers on Car m/s
+      const majorFontSize = Math.round(size * 0.066); // Large, crisp, balanced Exo 2 Regular
+      const smallFontSize = Math.round(size * 0.041); // Distinct smaller font for 5-ending numbers on Car m/s
       const majorLabelR = radius * 0.685;
       const smallLabelR = radius * 0.725;
 
