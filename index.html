@@ -131,77 +131,9 @@
     .gps-pulse {
       animation: pulse-dot 1.6s infinite ease-in-out;
     }
-
-    /* ===================================================================== */
-    /* RESPONSIVE DIAL & LANDSCAPE / PORTRAIT HUD ADAPTATION                 */
-    /* ===================================================================== */
-    .gauge-stage {
-      width: min(92vw, 54vh, 460px);
-      height: min(92vw, 54vh, 460px);
-      margin-inline: auto;
-    }
-
-    .digital-readout-box {
-      width: clamp(134px, 38%, 176px);
-      bottom: 9.5%;
-    }
-
-    .digital-readout-num {
-      font-size: clamp(34px, 10.5cqw, 48px);
-    }
-
-    /* Mobile Landscape Optimization (Side-by-Side Cockpit Layout) */
-    @media (orientation: landscape) and (max-height: 540px) {
-      body {
-        padding-top: 0.35rem;
-        padding-bottom: 0.35rem;
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-      }
-
-      .hud-shell {
-        max-width: 100%;
-        gap: 0.4rem;
-      }
-
-      .hud-top-bar {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 0.5rem;
-      }
-
-      .speed-landscape-grid {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: stretch;
-        gap: 0.5rem;
-      }
-
-      .gauge-panel-landscape {
-        padding: 0.45rem 0.65rem;
-        justify-content: center;
-      }
-
-      .gauge-stage {
-        width: min(76vh, 46vw, 400px);
-        height: min(76vh, 46vw, 400px);
-        margin-top: 0;
-        margin-bottom: 0;
-      }
-
-      .controls-panel-landscape {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 0.4rem;
-        max-height: calc(100dvh - 3.6rem);
-        overflow-y: auto;
-      }
-    }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between py-2 px-2 sm:py-3 sm:px-5 select-none">
+<body class="flex flex-col items-center justify-between py-3 px-3 sm:px-6 select-none">
 
   <!-- Toast Notification Banner (No alert() used) -->
   <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 max-w-[92vw]">
@@ -212,64 +144,169 @@
   </div>
 
   <!-- Main Container -->
-  <div class="hud-shell w-full max-w-xl flex flex-col gap-2.5 sm:gap-3">
+  <div class="w-full max-w-xl flex flex-col gap-3">
 
-    <!-- Top Header & Mode Switcher Wrapper (Compact single-row in Landscape) -->
-    <div class="hud-top-bar flex flex-col gap-2">
-      <!-- Top Header: GPS Status & Simulator Toggle -->
-      <header class="cockpit-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div id="gps-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 gps-pulse shrink-0"></div>
-          <div class="truncate">
-            <div class="text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-1.5">
-              <span>GPS HUD PRO</span>
-              <span id="gps-source-badge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">รอสัญญาณ GPS</span>
-            </div>
-            <p id="gps-accuracy-text" class="text-[10px] sm:text-[11px] text-slate-400 truncate">กำลังค้นหาดาวเทียม หรือเปิดโหมดทดสอบ</p>
+    <!-- Top Header: GPS Status & Simulator Toggle -->
+    <header class="cockpit-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="gps-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 gps-pulse shrink-0"></div>
+        <div class="truncate">
+          <div class="text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-1.5">
+            <span>GPS HUD PRO</span>
+            <span id="gps-source-badge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">รอสัญญาณ GPS</span>
+          </div>
+          <p id="gps-accuracy-text" class="text-[11px] text-slate-400 truncate">กำลังค้นหาดาวเทียม หรือเปิดโหมดทดสอบ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-retry-gps" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition active:scale-95" title="เชื่อมต่อ GPS ใหม่">
+          รีเฟรช GPS
+        </button>
+        <button id="btn-toggle-sim" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition active:scale-95">
+          โหมดทดสอบ
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Mode Switcher: 1. GPS Speed Mode | 2. GPS Altitude Mode -->
+    <nav class="cockpit-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5" aria-label="โหมดการทำงานหลัก">
+      <button id="tab-speed" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 13l3-3m-3 3a2 2 0 100-4 2 2 0 000 4zm0 0v5m-7.5-2.5a9 9 0 1115 0" />
+        </svg>
+        <span>โหมดวัดความเร็ว GPS</span>
+      </button>
+
+      <button id="tab-altitude" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+        </svg>
+        <span>โหมดวัดระดับความสูง GPS</span>
+      </button>
+    </nav>
+
+    <!-- Interactive Simulator Drawer (Collapsible) -->
+    <section id="simulator-panel" class="hidden cockpit-card rounded-2xl p-3.5 border border-sky-500/30 bg-slate-900/90">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <h2 class="text-xs sm:text-sm font-semibold text-sky-300">แผงจำลองค่า GPS (ทดสอบแอนิเมชันเข็ม 1 วินาที)</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-sim-auto" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition">
+            วิ่งอัตโนมัติ: ปิด
+          </button>
+          <button id="btn-sim-zero" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+            หยุด (0)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Speed Simulator Slider -->
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-400">จำลองความเร็ว (<span id="sim-unit-label">km/h</span>)</span>
+            <span id="sim-speed-val" class="font-semibold text-sky-300">0.0</span>
+          </div>
+          <input id="sim-speed-slider" type="range" min="0" max="180" step="0.1" value="0" class="w-full" />
+        </div>
+
+        <!-- Altitude Simulator Slider -->
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-400">จำลองความสูง MSL (m)</span>
+            <span id="sim-alt-val" class="font-semibold text-sky-300">120 m</span>
+          </div>
+          <input id="sim-alt-slider" type="range" min="-50" max="3000" step="1" value="120" class="w-full" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: GPS SPEEDOMETER VIEW                                          -->
+    <!-- ===================================================================== -->
+    <main id="view-speed" class="flex flex-col gap-3">
+
+      <!-- Vehicle Type & Speed Unit Controls -->
+      <section class="cockpit-card rounded-2xl p-3 flex flex-col gap-2.5">
+        <!-- Vehicle Selector (4 Types) -->
+        <div>
+          <div class="text-[11px] text-slate-400 mb-1.5 flex items-center justify-between">
+            <span>ประเภทยานพาหนะ</span>
+            <span id="vehicle-badge" class="text-sky-400 font-medium">รถยนต์ (Car)</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="vehicle-selector">
+            <button type="button" data-vehicle="car" class="veh-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-1 bg-sky-500/20 border-sky-400/60 text-white">
+              <span class="text-base leading-none">🚗</span>
+              <span>รถยนต์</span>
+            </button>
+            <button type="button" data-vehicle="motorcycle" class="veh-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-1 bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200">
+              <span class="text-base leading-none">🏍️</span>
+              <span>มอเตอร์ไซค์</span>
+            </button>
+            <button type="button" data-vehicle="truck" class="veh-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-1 bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200">
+              <span class="text-base leading-none">🚛</span>
+              <span>รถบรรทุก/พ่วง</span>
+            </button>
+            <button type="button" data-vehicle="bicycle" class="veh-btn py-2 px-1.5 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-1 bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200">
+              <span class="text-base leading-none">🚲</span>
+              <span>จักรยาน</span>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-retry-gps" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition active:scale-95" title="เชื่อมต่อ GPS ใหม่">
-            รีเฟรช GPS
-          </button>
-          <button id="btn-toggle-sim" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition active:scale-95">
-            โหมดทดสอบ
-          </button>
+        <!-- Road Type Selector (Thailand Speed Limit Laws) & Unit Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1 border-t border-slate-800/80">
+          <!-- Thailand Road Law Selector -->
+          <div id="road-selector-wrapper" class="sm:col-span-7">
+            <label for="road-type-select" class="block text-[11px] text-slate-400 mb-1">
+              กฎหมายจำกัดความเร็วไทย (Redline)
+            </label>
+            <select id="road-type-select" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-400">
+              <option value="highway_4lane">ทางหลวงนอกเมือง (4 เลน+ มีเกาะกลาง)</option>
+              <option value="highway_general">ทางหลวงทั่วไป / นอกเขตเทศบาล</option>
+              <option value="municipal" selected>ในเมือง / เขตเทศบาล</option>
+              <option value="bangkok">กรุงเทพมหานคร (เขต กทม. ทั่วไป)</option>
+              <option value="school_zone">เขตชุมชน / หน้าโรงเรียน / สถานศึกษา</option>
+            </select>
+          </div>
+
+          <!-- Bicycle Fixed Legal Info (Shown only when bicycle is selected) -->
+          <div id="bicycle-law-info" class="hidden sm:col-span-7 flex flex-col justify-center">
+            <span class="text-[11px] text-slate-400 mb-1">เกณฑ์ Redline รถจักรยาน</span>
+            <div class="bg-slate-900/90 border border-rose-500/30 rounded-xl px-2.5 py-2 text-xs text-rose-300 font-medium">
+              Redline เริ่ม 40 km/h | 30 mph | 12 m/s
+            </div>
+          </div>
+
+          <!-- Unit Selector (km/h, mph, m/s) -->
+          <div class="sm:col-span-5">
+            <span class="block text-[11px] text-slate-400 mb-1">หน่วยวัดความเร็ว</span>
+            <div class="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800" id="unit-selector">
+              <button type="button" data-unit="kmh" class="unit-btn py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow">
+                km/h
+              </button>
+              <button type="button" data-unit="mph" class="unit-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
+                mph
+              </button>
+              <button type="button" data-unit="ms" class="unit-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
+                m/s
+              </button>
+            </div>
+          </div>
         </div>
-      </header>
+      </section>
 
-      <!-- Primary Mode Switcher: 1. GPS Speed Mode | 2. GPS Altitude Mode -->
-      <nav class="cockpit-card rounded-2xl p-1 grid grid-cols-2 gap-1" aria-label="โหมดการทำงานหลัก">
-        <button id="tab-speed" type="button" class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 13l3-3m-3 3a2 2 0 100-4 2 2 0 000 4zm0 0v5m-7.5-2.5a9 9 0 1115 0" />
-          </svg>
-          <span>วัดความเร็ว GPS</span>
-        </button>
-
-        <button id="tab-altitude" type="button" class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800/60">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
-          </svg>
-          <span>วัดระดับความสูง GPS</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODE 1: GPS SPEEDOMETER VIEW (Portrait Stack / Landscape 2-Column)    -->
-    <!-- ===================================================================== -->
-    <main id="view-speed" class="speed-landscape-grid flex flex-col gap-2.5 sm:gap-3">
-
-      <!-- LEFT COLUMN (in Landscape) / TOP-CENTER (in Portrait): Large Analog Gauge -->
-      <section class="gauge-panel-landscape cockpit-card rounded-3xl p-2.5 sm:p-4 flex flex-col items-center justify-between relative overflow-hidden order-1">
+      <!-- Analog Gauge + Large Digital-7 Mono Speed Readout -->
+      <section class="cockpit-card rounded-3xl p-3 sm:p-5 flex flex-col items-center relative overflow-hidden">
 
         <!-- Legal Speed Limit Pill -->
-        <div class="w-full flex items-center justify-between text-xs mb-0.5 px-1">
+        <div class="w-full flex items-center justify-between text-xs mb-1 px-1">
           <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/70 px-2.5 py-1 rounded-full">
             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-            <span class="text-slate-300">Redline:</span>
+            <span class="text-slate-300">Redline กฎหมาย:</span>
             <span id="redline-limit-badge" class="font-bold text-rose-400">80 km/h</span>
           </div>
           <div id="speed-zone-status" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -277,20 +314,20 @@
           </div>
         </div>
 
-        <!-- Responsive Square Analog Dial Container (Large in both Portrait & Landscape) -->
-        <div class="gauge-stage relative flex items-center justify-center my-0.5" style="container-type: inline-size;">
+        <!-- Responsive Square Analog Dial Container -->
+        <div class="relative w-full max-w-[390px] aspect-square flex items-center justify-center my-1">
           <!-- High-DPI Canvas for Crisp Analog Gauge & Smooth 60fps 1-Second Needle Sweep -->
           <canvas id="speedometer-canvas" class="w-full h-full block"></canvas>
 
-          <!-- Large Digital Speed Readout Scaled Proportionally Inside Lower Opening -->
-          <div class="digital-readout-box absolute left-1/2 -translate-x-1/2 digital-housing rounded-xl px-2.5 py-1 z-10">
+          <!-- Large Digital Speed Readout Positioned Cleanly in the Lower Opening (Wider, Balanced, Non-overlapping) -->
+          <div class="absolute bottom-[10.5%] left-1/2 -translate-x-1/2 w-[138px] sm:w-[156px] digital-housing rounded-xl px-3 py-1.5 z-10">
             <div class="flex items-baseline justify-end w-full overflow-hidden">
-              <!-- Live Digital Speed (Right-aligned, 1 decimal place, balanced aspect) -->
-              <span id="digital-speed-display" class="font-digital digital-slim digital-readout-num speed-green leading-none text-right block w-full">
+              <!-- Live Digital Speed (Right-aligned so rightmost digit sits flush right, 1 decimal place) -->
+              <span id="digital-speed-display" class="font-digital digital-slim text-[36px] sm:text-[42px] speed-green leading-none text-right block w-full">
                 0.0
               </span>
             </div>
-            <div class="flex items-center justify-end gap-1 mt-0.5">
+            <div class="flex items-center justify-end gap-1 mt-1">
               <span id="digital-speed-unit" class="text-[9px] font-bold tracking-wider uppercase text-slate-400">KM/H</span>
               <span class="text-slate-600 text-[9px]">•</span>
               <span id="digital-limit-mini" class="text-[9px] text-slate-400">จำกัด 80</span>
@@ -298,136 +335,24 @@
           </div>
         </div>
 
-        <!-- Telemetry Mini Bar: Max Speed, Heading, Altitude Preview (Shown under dial in Portrait) -->
-        <div class="w-full grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-800/80 text-center">
-          <div class="bg-slate-900/60 rounded-xl py-1.5 px-1.5">
+        <!-- Telemetry Mini Bar: Max Speed, Heading, Altitude Preview -->
+        <div class="w-full grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
+          <div class="bg-slate-900/60 rounded-xl py-2 px-2">
             <div class="text-[10px] text-slate-400">ความเร็วสูงสุด</div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5">
+            <div class="text-sm font-semibold text-slate-100 mt-0.5">
               <span id="stat-max-speed">0.0</span> <span id="stat-max-unit" class="text-[10px] text-slate-400">km/h</span>
             </div>
           </div>
-          <div class="bg-slate-900/60 rounded-xl py-1.5 px-1.5">
+          <div class="bg-slate-900/60 rounded-xl py-2 px-2">
             <div class="text-[10px] text-slate-400">ทิศทาง (Heading)</div>
-            <div id="stat-heading" class="text-xs sm:text-sm font-semibold text-sky-300 mt-0.5">--°</div>
+            <div id="stat-heading" class="text-sm font-semibold text-sky-300 mt-0.5">--°</div>
           </div>
-          <div class="bg-slate-900/60 rounded-xl py-1.5 px-1.5">
+          <div class="bg-slate-900/60 rounded-xl py-2 px-2">
             <div class="text-[10px] text-slate-400">ระดับน้ำทะเล</div>
-            <div id="stat-alt-mini" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-0.5">--- m</div>
+            <div id="stat-alt-mini" class="text-sm font-semibold text-emerald-300 mt-0.5">--- m</div>
           </div>
         </div>
       </section>
-
-      <!-- RIGHT COLUMN (in Landscape) / BOTTOM CONTROLS (in Portrait) -->
-      <div class="controls-panel-landscape flex flex-col gap-2.5 order-2">
-
-        <!-- Interactive Simulator Drawer (Collapsible) -->
-        <section id="simulator-panel" class="hidden cockpit-card rounded-2xl p-3 border border-sky-500/30 bg-slate-900/90">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <h2 class="text-xs font-semibold text-sky-300">จำลอง GPS (เข็มขยับ 1 วินาที)</h2>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-sim-auto" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition">
-                วิ่งอัตโนมัติ: ปิด
-              </button>
-              <button id="btn-sim-zero" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
-                หยุด (0)
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <!-- Speed Simulator Slider -->
-            <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-400">ความเร็ว (<span id="sim-unit-label">km/h</span>)</span>
-                <span id="sim-speed-val" class="font-semibold text-sky-300">0.0</span>
-              </div>
-              <input id="sim-speed-slider" type="range" min="0" max="180" step="0.1" value="0" class="w-full" />
-            </div>
-
-            <!-- Altitude Simulator Slider -->
-            <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-400">ความสูง MSL (m)</span>
-                <span id="sim-alt-val" class="font-semibold text-sky-300">120 m</span>
-              </div>
-              <input id="sim-alt-slider" type="range" min="-50" max="3000" step="1" value="120" class="w-full" />
-            </div>
-          </div>
-        </section>
-
-        <!-- Vehicle Type, Road Law & Speed Unit Controls -->
-        <section class="cockpit-card rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
-          <!-- Vehicle Selector (4 Types) -->
-          <div>
-            <div class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
-              <span>ประเภทยานพาหนะ</span>
-              <span id="vehicle-badge" class="text-sky-400 font-medium">รถยนต์ (Car)</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5" id="vehicle-selector">
-              <button type="button" data-vehicle="car" class="veh-btn py-1.5 px-1 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-0.5 bg-sky-500/20 border-sky-400/60 text-white">
-                <span class="text-base leading-none">🚗</span>
-                <span>รถยนต์</span>
-              </button>
-              <button type="button" data-vehicle="motorcycle" class="veh-btn py-1.5 px-1 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-0.5 bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200">
-                <span class="text-base leading-none">🏍️</span>
-                <span>มอเตอร์ไซค์</span>
-              </button>
-              <button type="button" data-vehicle="truck" class="veh-btn py-1.5 px-1 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-0.5 bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200">
-                <span class="text-base leading-none">🚛</span>
-                <span>รถบรรทุก/พ่วง</span>
-              </button>
-              <button type="button" data-vehicle="bicycle" class="veh-btn py-1.5 px-1 rounded-xl text-xs font-medium border transition flex flex-col items-center gap-0.5 bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200">
-                <span class="text-base leading-none">🚲</span>
-                <span>จักรยาน</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Road Type Selector (Thailand Speed Limit Laws) & Unit Selector -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1.5 border-t border-slate-800/80">
-            <!-- Thailand Road Law Selector -->
-            <div id="road-selector-wrapper" class="sm:col-span-7">
-              <label for="road-type-select" class="block text-[11px] text-slate-400 mb-1">
-                กฎหมายจำกัดความเร็วไทย (Redline)
-              </label>
-              <select id="road-type-select" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-400">
-                <option value="highway_4lane">ทางหลวงนอกเมือง (4 เลน+ มีเกาะกลาง)</option>
-                <option value="highway_general">ทางหลวงทั่วไป / นอกเขตเทศบาล</option>
-                <option value="municipal" selected>ในเมือง / เขตเทศบาล</option>
-                <option value="bangkok">กรุงเทพมหานคร (เขต กทม. ทั่วไป)</option>
-                <option value="school_zone">เขตชุมชน / หน้าโรงเรียน / สถานศึกษา</option>
-              </select>
-            </div>
-
-            <!-- Bicycle Fixed Legal Info (Shown only when bicycle is selected) -->
-            <div id="bicycle-law-info" class="hidden sm:col-span-7 flex flex-col justify-center">
-              <span class="text-[11px] text-slate-400 mb-1">เกณฑ์ Redline รถจักรยาน</span>
-              <div class="bg-slate-900/90 border border-rose-500/30 rounded-xl px-2.5 py-2 text-xs text-rose-300 font-medium">
-                Redline เริ่ม 40 km/h | 30 mph | 12 m/s
-              </div>
-            </div>
-
-            <!-- Unit Selector (km/h, mph, m/s) -->
-            <div class="sm:col-span-5">
-              <span class="block text-[11px] text-slate-400 mb-1">หน่วยวัดความเร็ว</span>
-              <div class="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800" id="unit-selector">
-                <button type="button" data-unit="kmh" class="unit-btn py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow">
-                  km/h
-                </button>
-                <button type="button" data-unit="mph" class="unit-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
-                  mph
-                </button>
-                <button type="button" data-unit="ms" class="unit-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
-                  m/s
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
     </main>
 
     <!-- ===================================================================== -->
@@ -1411,24 +1336,24 @@
       initGeolocation();
       showToast('กำลังเชื่อมต่อสัญญาณดาวเทียม GPS ใหม่...', 'info');
     });
-    // Responsive Canvas Resize Handler (handles Portrait & Landscape orientation changes cleanly)
-    const scheduleCanvasRedraw = () => {
-      if (state.activeTab === 'speed') {
-        requestAnimationFrame(() => renderAnalogDial());
-      }
-    };
 
-    window.addEventListener('resize', scheduleCanvasRedraw);
-    window.addEventListener('orientationchange', () => {
-      setTimeout(scheduleCanvasRedraw, 80);
+    // Reset Max/Min Telemetry Stats
+    dom.btnResetStats.addEventListener('click', () => {
+      state.maxSpeedMs = 0;
+      state.maxAltM = state.simEnabled ? state.simAltitudeM : state.latestAltitudeM;
+      state.minAltM = state.maxAltM;
+      dom.statMaxSpeed.textContent = '0.0';
+      dom.altMaxVal.textContent = state.maxAltM !== null ? Math.round(state.maxAltM) : '---';
+      dom.altMinVal.textContent = state.minAltM !== null ? Math.round(state.minAltM) : '---';
+      showToast('รีเซ็ตสถิติสูงสุดและต่ำสุดเรียบร้อยแล้ว');
     });
 
-    if (typeof ResizeObserver !== 'undefined' && dom.canvas.parentElement) {
-      const dialResizeObserver = new ResizeObserver(() => {
-        scheduleCanvasRedraw();
-      });
-      dialResizeObserver.observe(dom.canvas.parentElement);
-    }
+    // Responsive Canvas Resize Handler
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'speed') {
+        renderAnalogDial();
+      }
+    });
 
     // ---------------------------------------------------------------------------
     // 11. BOOTSTRAP ON WINDOW LOAD
