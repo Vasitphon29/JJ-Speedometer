@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
     <!-- DSEG7-Classic Font (7-Segment Digital Display) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
 
@@ -38,13 +38,13 @@
         /* ฟอนต์ Exo 2 ตัวปกติสำหรับตัวเลขบนหน้าปัดเข็ม */
         .font-exo2 {
             font-family: 'Exo 2', sans-serif;
-            font-weight: 400;
+            font-weight: 600;
             font-style: normal;
         }
 
         .font-exo2-semibold {
             font-family: 'Exo 2', sans-serif;
-            font-weight: 600;
+            font-weight: 800;
             font-style: normal;
         }
 
@@ -581,8 +581,8 @@
                 hasRoadModes: true,
                 supportsMotorway: true,
                 scales: {
-                    kmh: { max: 160, majorStep: 20, minorStep: 10, subStep: 5, showFiveLabels: false },
-                    mph: { max: 100, majorStep: 10, minorStep: 5,  subStep: 2.5, showFiveLabels: false },
+                    kmh: { max: 180, majorStep: 20, minorStep: 10, subStep: 5, showFiveLabels: false },
+                    mph: { max: 110, majorStep: 10, minorStep: 5,  subStep: 2.5, showFiveLabels: false },
                     ms:  { max: 50,  majorStep: 10, minorStep: 5,  subStep: 1, showFiveLabels: true }
                 },
                 roads: {
@@ -619,9 +619,9 @@
                 hasRoadModes: true,
                 supportsMotorway: true,
                 scales: {
-                    kmh: { max: 120, majorStep: 20, minorStep: 10, subStep: 5, showFiveLabels: false },
-                    mph: { max: 80,  majorStep: 10, minorStep: 5,  subStep: 2.5, showFiveLabels: false },
-                    ms:  { max: 40,  majorStep: 5,  minorStep: 2.5, subStep: 1, showFiveLabels: false }
+                    kmh: { max: 140, majorStep: 20, minorStep: 10, subStep: 5, showFiveLabels: false },
+                    mph: { max: 90,  majorStep: 10, minorStep: 5,  subStep: 2.5, showFiveLabels: false },
+                    ms:  { max: 50,  majorStep: 5,  minorStep: 2.5, subStep: 1, showFiveLabels: false }
                 },
                 roads: {
                     main_highway:  { label: '1. ทางหลวงหลัก',          yellowKmh: 81, redKmh: 90,  desc: 'ทางหลวงหลัก: รถบรรทุก/พ่วง จำกัดไม่เกิน 90.0 km/h' },
@@ -1243,7 +1243,7 @@
                     txt.setAttribute('dominant-baseline', 'central');
                     txt.setAttribute('class', 'font-exo2');
                     txt.setAttribute('fill', isRed ? '#ff3333' : '#f1f5f9');
-                    txt.style.fontSize = (unit === 'mph' || maxVal <= 60) ? '19.5px' : '21.5px';
+                    txt.style.fontSize = (unit === 'mph' || maxVal <= 60) ? '23.5px' : '25.5px';
                     txt.textContent = Math.round(val).toString();
                     ticksLayer.appendChild(txt);
                 }
@@ -1260,7 +1260,7 @@
                         subTxt.setAttribute('dominant-baseline', 'central');
                         subTxt.setAttribute('class', 'font-exo2');
                         subTxt.setAttribute('fill', isRed ? '#ff6666' : '#94a3b8');
-                        subTxt.style.fontSize = '13px';
+                        subTxt.style.fontSize = '20px';
                         subTxt.textContent = rounded.toString();
                         ticksLayer.appendChild(subTxt);
                     }
