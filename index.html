@@ -16,6 +16,7 @@
     <!-- DSEG7-Classic Font (7-Segment Digital Display) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
     <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet">
+      <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
     <style>
         /* ฟอนต์หลักภาษาไทยและตัวเลข */
         body {
@@ -29,10 +30,10 @@
 
         /* ฟอนต์ตัวเลข Digital 7-Segment ตัวบางปกติ (ไม่มีเงาเลข 888) */
         .font-digital {
-            font-family: 'DSEG7-Classic', monospace;
+            font-family: 'alarm clock','DSEG7-Classic', monospace;
             font-weight: 400;
-            font-style: italic;
-            letter-spacing: 0.08em;
+            font-style: normal;
+            letter-spacing: 0.02em;
         }
 
         /* ฟอนต์ Exo 2 ตัวปกติสำหรับตัวเลขบนหน้าปัดเข็ม */
@@ -296,14 +297,14 @@
 
                 <!-- A) มุมมองหน้าปัดดิจิทัล (Digital 7-Segment ไม่มีเงาเลข 888) -->
                 <div id="digital-view" class="flex flex-col items-center justify-center my-4 sm:my-6 min-h-[6.5rem] sm:min-h-[9.5rem] md:min-h-[11.5rem] w-full">
-                    <div id="main-digital-value" class="font-digital glow-green text-[4.8rem] sm:text-[8rem] md:text-[10.5rem] leading-none transition-colors duration-200">
+                    <div id="main-digital-value" class="font-digital glow-green text-[5.8rem] sm:text-[10rem] md:text-[10.5rem] leading-none transition-colors duration-200">
                         0.0
                     </div>
 
                     <!-- แถบแสดงระยะทางสะสม (Trip Odometer) ใต้ตัวเลขดิจิทัล -->
                     <div class="mt-4 flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800">
                         <span class="text-xs font-semibold tracking-wider text-slate-400">TRIP</span>
-                        <span id="digital-trip-value" class="font-digital text-xl sm:text-2xl text-amber-300">0.0</span>
+                        <span id="digital-trip-value" class="font-digital text-xl sm:text-5xl text-amber-300">0.0</span>
                         <span id="digital-trip-unit" class="text-xs sm:text-sm text-slate-400">km</span>
                     </div>
                 </div>
@@ -356,9 +357,9 @@
                         <g transform="translate(200, 316)">
                             <rect x="-86" y="-36" width="172" height="74" rx="14" fill="#060912" stroke="#1e293b" stroke-width="1.5" />
                             <text id="analog-digital-readout" x="0" y="-6" text-anchor="middle" class="font-digital" fill="#00ff66" style="font-size: 24px; display: none;">0.0</text>
-                            <text id="analog-unit-readout" x="0" y="5" text-anchor="middle" class="font-exo2" fill="#94a3b8" style="font-size: 11px; letter-spacing: 0.05em; display: none;">km/h</text>
+                            <text id="analog-unit-readout" x="0" y="5" text-anchor="middle" class="font-exo2" fill="#94a3b8" style="font-size: 30px; letter-spacing: 0.05em; display: none;">km/h</text>
      
-                            <text id="analog-trip-readout" x="0" y="12" text-anchor="middle" class="font-digital" fill="#fbbf24" style="font-size: 25.5px;">0.0 km</text>
+                            <text id="analog-trip-readout" x="0" y="12" text-anchor="middle" class="font-digital" fill="#fbbf24" style="font-size: 35.5px;">0.0 km</text>
                         </g>
 
                         <!-- เข็มวัดความเร็ว: ไม่มีหางเข็มด้านหลัง ยาวถึงขอบวงแหวนสเกล (รัศมี 173px), มุมเริ่มต้น rotate(0) = 8 นาฬิกา (150° SVG) -->
