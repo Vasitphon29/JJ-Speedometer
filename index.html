@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <!-- DSEG7-Classic Font (7-Segment Digital Display) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
     <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet">
@@ -38,13 +39,13 @@
 
         /* ฟอนต์ Exo 2 ตัวปกติสำหรับตัวเลขบนหน้าปัดเข็ม */
         .font-exo2 {
-            font-family: "Titillium Web", 'Exo 2', sans-serif;
-            font-weight: 600;
+            font-family: "Montserrat", sans-serif;
+            font-weight: 500;
             font-style: normal;
         }
 
         .font-exo2-semibold {
-            font-family: "Titillium Web",'Exo 2', sans-serif;
+            font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
             font-weight: 800;
             font-style: normal;
         }
@@ -355,22 +356,23 @@
 
                         <!-- กล่องตัวเลขดิจิทัลและหน่วยวัดตำแหน่ง 6 นาฬิกา (ใช้ fill สีปกติ ไม่ใช่สีดำเรืองแสงเงาสี) -->
                         <g transform="translate(200, 316)">
-                            <rect x="-86" y="-36" width="172" height="74" rx="14" fill="#060912" stroke="#1e293b" stroke-width="1.5" />
-                            <text id="analog-digital-readout" x="0" y="-6" text-anchor="middle" class="font-digital" fill="#00ff66" style="font-size: 24px; display: none;">0.0</text>
+                            <rect x="-100" y="-46" width="192" height="85" rx="14" fill="#060912" stroke="#1e293b" stroke-width="1.5" />
+                            <text id="analog-digital-readout" x="0" y="1" text-anchor="middle" class="font-digital" fill="#00ff66" style="font-size: 58px;">0.0</text>
                             <text id="analog-unit-readout" x="0" y="5" text-anchor="middle" class="font-exo2" fill="#94a3b8" style="font-size: 30px; letter-spacing: 0.05em; display: none;">km/h</text>
      
-                            <text id="analog-trip-readout" x="0" y="12" text-anchor="middle" class="font-digital" fill="#fbbf24" style="font-size: 35.5px;">0.0 km</text>
+                            <text id="analog-trip-readout" x="0" y="30" text-anchor="middle" class="font-digital" fill="#fbbf24" style="font-size: 30.0px;">0.0 km</text>
                         </g>
 
                         <!-- เข็มวัดความเร็ว: ไม่มีหางเข็มด้านหลัง ยาวถึงขอบวงแหวนสเกล (รัศมี 173px), มุมเริ่มต้น rotate(0) = 8 นาฬิกา (150° SVG) -->
                         <g id="analog-needle-group" transform="rotate(0, 200, 200)" filter="url(#needleGlow)">
-                            <polygon id="analog-needle-body" points="197.6,195.8 202.4,204.2 51.0,288.0 49.4,285.0" fill="#00ff66" />
-                            <line x1="200" y1="200" x2="52" y2="285.5" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.2" stroke-linecap="round" />
+                        <g id="analog-needle-scale" transform="translate(200, 200) scale(1)"></g>    
+                            <polygon id="analog-needle-body" points="197.6,195.8 200.4,202.2 51.0,288.0 49.4,285.0" fill="#00ff66" />
+                            <line x1="200" y1="200" x2="52" y2="285.5" stroke="#ffffff" stroke-opacity="0.90" stroke-width="0.5" stroke-linecap="round" />
                         </g>
 
                         <!-- ฝาครอบแกนกลางเข็ม -->
-                        <circle cx="200" cy="200" r="19" fill="url(#centerCapGrad)" stroke="#334155" stroke-width="2" />
-                        <circle id="analog-center-dot" cx="200" cy="200" r="6" fill="#00ff66" />
+                        <circle cx="200" cy="200" r="30" fill="url(#centerCapGrad)" stroke="#334155" stroke-width="2" />
+                        <circle id="analog-center-dot" cx="200" cy="200" r="0" fill="#00ff66" />
                     </svg>
                 </div>
 
@@ -582,9 +584,9 @@
                 hasRoadModes: true,
                 supportsMotorway: true,
                 scales: {
-                    kmh: { max: 160, majorStep: 20, minorStep: 10, subStep: 5, showFiveLabels: false },
-                    mph: { max: 100, majorStep: 10, minorStep: 5,  subStep: 2.5, showFiveLabels: false },
-                    ms:  { max: 45,  majorStep: 5, minorStep: 5,  subStep: 1, showFiveLabels: false }
+                    kmh: { max: 180, majorStep: 20, minorStep: 10, subStep: 5, showFiveLabels: false },
+                    mph: { max: 110, majorStep: 10, minorStep: 5,  subStep: 2.5, showFiveLabels: false },
+                    ms:  { max: 50,  majorStep: 5, minorStep: 5,  subStep: 1, showFiveLabels: false }
                 },
                 roads: {
                     main_highway:  { label: '1. ทางหลวงหลัก',          yellowKmh: 110, redKmh: 120, desc: 'ทางหลวงหลัก 4 ช่องขึ้นไป: จำกัดสูงสุดไม่เกิน 120.0 km/h' },
@@ -606,7 +608,7 @@
                     ms:  { max: 40,  majorStep: 5,  minorStep: 2.5, subStep: 1, showFiveLabels: false }
                 },
                 roads: {
-                    main_highway:  { label: '1. ทางหลวงหลัก',          yellowKmh: 72, redKmh: 80, desc: 'ทางหลวงหลัก: รถมอเตอร์ไซค์จำกัดสูงสุดไม่เกิน 80.0 km/h' },
+                    main_highway:  { label: '1. ทางหลวงหลัก',          yellowKmh: 81, redKmh: 90, desc: 'ทางหลวงหลัก: รถมอเตอร์ไซค์จำกัดสูงสุดไม่เกิน 90.0 km/h' },
                     motorway:      { label: '2. มอเตอร์เวย์',          yellowKmh: 72, redKmh: 80, desc: 'รถมอเตอร์ไซค์ไม่รองรับโหมดมอเตอร์เวย์' },
                     rural_highway: { label: '3. ทางหลวงทั่วไปนอกเมือง', yellowKmh: 72, redKmh: 80, desc: 'ทางหลวงทั่วไปนอกเมือง: รถมอเตอร์ไซค์จำกัดสูงสุดไม่เกิน 80.0 km/h' },
                     urban_highway: { label: '4. ทางหลวงในเมือง',       yellowKmh: 54, redKmh: 60, desc: 'ทางหลวงในเมือง: รถมอเตอร์ไซค์จำกัดสูงสุดไม่เกิน 60.0 km/h' },
@@ -782,7 +784,33 @@
                 return false;
             }
         }
+         
 
+    function setNeedleGeometry(length = 180, baseHalfWidth = 3.5, tipHalfWidth = 0.9) {
+    // ทิศทาง 0° ของเข็มเดิมชี้ไปที่มุม 150° (8 นาฬิกา)
+    const rad = (150 * Math.PI) / 180;
+    const ux = Math.cos(rad);
+    const uy = Math.sin(rad);
+    const px = -uy; // เวกเตอร์ตั้งฉากสำหรับความหนา
+    const py = ux;
+
+    const cx = 200, cy = 200;
+    const tx = cx + ux * length;
+    const ty = cy + uy * length;
+
+    const p1 = `${(cx + px * baseHalfWidth).toFixed(1)},${(cy + py * baseHalfWidth).toFixed(1)}`;
+    const p2 = `${(cx - px * baseHalfWidth).toFixed(1)},${(cy - py * baseHalfWidth).toFixed(1)}`;
+    const p3 = `${(tx - px * tipHalfWidth).toFixed(1)},${(ty - py * tipHalfWidth).toFixed(1)}`;
+    const p4 = `${(tx + px * tipHalfWidth).toFixed(1)},${(ty + py * tipHalfWidth).toFixed(1)}`;
+
+    document.getElementById('analog-needle-body').setAttribute('points', `${p1} ${p2} ${p3} ${p4}`);
+
+    const line = document.querySelector('#analog-needle-group line');
+    line.setAttribute('x1', cx);
+    line.setAttribute('y1', cy);
+    line.setAttribute('x2', (cx + ux * (length - 2)).toFixed(1));
+    line.setAttribute('y2', (cy + uy * (length - 2)).toFixed(1));
+}
         // สูตร Haversine คำนวณระยะทางเป็นเมตรระหว่างพิกัด GPS 2 จุด
         function computeHaversineMeters(lat1, lon1, lat2, lon2) {
             const R = 6371000;
@@ -805,6 +833,7 @@
             syncVehicleAndRoadUI(false, !restored || !appState.isCustomThreshold);
             syncModeTabsUI();
             renderAnalogDial();
+            setNeedleGeometry();
             startGPSTracking();
             renderAll();
 
@@ -1462,7 +1491,7 @@
                 const numericSpeed = appState.speedUnit === 'kmh' ? speedKmh : (appState.speedUnit === 'mph' ? speedMph : speedMsVal);
                 const ratio = Math.min(1, Math.max(0, numericSpeed / scaleObj.max));
 
-                document.getElementById('analog-needle-body').setAttribute('fill', hexColor);
+                document.getElementById('analog-needle-body').setAttribute('fill', "#E42121");
                 document.getElementById('analog-center-dot').setAttribute('fill', hexColor);
                 animateNeedleTo(ratio * 240);
 
