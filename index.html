@@ -1958,7 +1958,7 @@
                 `;
             }
             digitsGrid.innerHTML = html;
-            const isMovingFast = (appState.rawSpeedMs * 3.6) > 3.6; // เช็กความเร็วเกิน 3.6 km/h (หรือ > 1.0 m/s)
+            const isMovingFast = (appState.rawSpeedMs * 3.6) > 2.0; // เช็กความเร็วเกิน 3.6 km/h (หรือ > 1.0 m/s)
 
             arrowUp.setAttribute('class', (isMovingFast && direction === 'up') ? 'elevator-arrow-up-on' : 'elevator-arrow-off');
             arrowDown.setAttribute('class', (isMovingFast && direction === 'down') ? 'elevator-arrow-down-on' : 'elevator-arrow-off');
