@@ -648,7 +648,7 @@
                 </div>
                 <div class="min-w-0">
                     <div id="elev-title" class="text-xs sm:text-sm font-bold text-white truncate">โหมดจำลองลิฟต์</div>
-                    <div id="elev-subtitle" class="text-[10px] sm:text-xs text-zinc-400 truncate">100 ม. = 1 ชั้น (เหนือ = เลขปกติ / ใต้ = B)</div>
+                    <div id="elev-subtitle" class="text-[10px] sm:text-xs text-zinc-400 truncate">ระยะเส้นตรงบนทรงกลม 100 ม. = 1 ชั้น (เหนือ = เลขปกติ / ใต้ = B)</div>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -1764,7 +1764,7 @@
         }
 
         // =========================================================================
-        // 7. การจัดการสถานที่เป้าหมาย (6 ที่) และการคำนวณระยะห่างเหนือ/ใต้
+        // 7. การจัดการสถานที่เป้าหมาย (6 ที่) และการคำนวณระยะห่างบนทรงกลม (Haversine)
         // =========================================================================
         function getSelectedLocation() {
             return appState.locations[appState.selectedLocationIndex] || appState.locations[0];
@@ -1785,15 +1785,26 @@
             return computeHaversineMeters(curLat, curLon, parseFloat(target.lat), parseFloat(target.lon));
         }
 
+        /**
+         * คำนวณระยะห่างแบบมีเครื่องหมายสำหรับจอลิฟต์จำลอง 6 หลัก:
+         * - ใช้ระยะเส้นตรงบนทรงกลม (Haversine formula) จากทั้งละติจูด (เหนือ–ใต้)
+         *   และลองจิจูด (ตะวันออก–ตะวันตก) รวมกัน เพื่อให้ตรงกับระยะทางจริง
+         * - กำหนดเครื่องหมายตามทิศเหนือ/ใต้:
+         *     curLat >= target.lat -> ค่าเป็นบวก (ทิศเหนือ แสดงเลขชั้นปกติ เช่น 237.69 km -> 2376)
+         *     curLat <  target.lat -> ค่าเป็นลบ  (ทิศใต้  แสดง B นำหน้า   เช่น 4504.24 km -> B45042)
+         * - ในโหมดจำลอง (isDemoMode) จะใช้ค่า appState.demoNsOffsetM ตามเดิม
+         */
         function getNorthSouthOffsetMeters() {
             if (appState.isDemoMode) {
                 return appState.demoNsOffsetM;
             }
             const target = getSelectedLocation();
             const curLat = appState.latitude !== null ? appState.latitude : appState.lastValidLat;
-            if (!hasValidCoords(target) || curLat === null) return null;
-            const dLat = curLat - parseFloat(target.lat);
-            return dLat * 111320;
+            const curLon = appState.longitude !== null ? appState.longitude : appState.lastValidLon;
+            if (!hasValidCoords(target) || curLat === null || curLon === null) return null;
+
+            const distM = computeHaversineMeters(curLat, curLon, parseFloat(target.lat), parseFloat(target.lon));
+            return curLat >= parseFloat(target.lat) ? distM : -distM;
         }
 
         function renderLocationButtons() {
@@ -1903,14 +1914,15 @@
 
         // =========================================================================
         // 8. โหมดจำลองลิฟต์เต็มจอ (รองรับทุกฟอนต์: ระยะทาง 6 หลัก / ความสูง 4 หลัก)
+        //    แปลงระยะเส้นตรงบนทรงกลม (Haversine) 100 ม. = 1 ชั้น (เหนือ = ปกติ / ใต้ = B)
         // =========================================================================
-        function computeDistanceFloorString(nsMeters) {
-            if (nsMeters === null || isNaN(nsMeters)) return '     G';
-            if (nsMeters >= 100) {
-                const floor = Math.floor(nsMeters / 100);
+        function computeDistanceFloorString(signedDistMeters) {
+            if (signedDistMeters === null || isNaN(signedDistMeters)) return '     G';
+            if (signedDistMeters >= 100) {
+                const floor = Math.floor(signedDistMeters / 100);
                 return String(Math.min(999999, floor)).padStart(6, ' ');
             } else {
-                const absFloor = Math.floor(Math.abs(nsMeters) / 100);
+                const absFloor = Math.floor(Math.abs(signedDistMeters) / 100);
                 if (absFloor === 0) return '     G';
                 const numStr = String(Math.min(99999, absFloor));
                 return ('B' + numStr).padStart(6, ' ');
@@ -1953,7 +1965,7 @@
 
                 const target = getSelectedLocation();
                 if (titleEl) titleEl.textContent = `ลิฟต์ระยะห่าง 6 หลัก • ${target.name}`;
-                if (subEl) subEl.textContent = ' ';
+                if (subEl) subEl.textContent = 'ระยะเส้นตรงบนทรงกลม 100 ม. = 1 ชั้น (เหนือ = เลขปกติ / ใต้ = B)';
 
                 if (distM !== null) {
                     const distVal = appState.distUnit === 'mi'
