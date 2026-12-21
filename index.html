@@ -8,17 +8,43 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: Exo 2 & Prompt -->
+    <!-- Google Fonts: Exo 2, Prompt, Michroma, Montserrat, Titillium Web, Orbitron -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <!-- DSEG7-Classic Font (7-Segment Digital Display) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
     <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <!-- DSEG Family (DSEG7-Classic, DSEG14-Classic, DSEG7-Modern, DSEG14-Modern) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
+
+    <!-- Digital Fonts from cdnfonts (Alarm Clock, Digital-7 Mono, DS-Digital) -->
     <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/ds-digital" rel="stylesheet">
+
     <style>
+        /* =====================================================================
+           CSS Custom Properties สำหรับระบบปรับขนาดและระยะห่างอัตโนมัติ (Auto-Calibration)
+           ===================================================================== */
+        :root {
+            --digital-font: 'alarm clock', 'DSEG7-Classic', monospace;
+            --digital-font-style: normal;
+            --digital-font-weight: 400;
+            --digital-letter-spacing: 0.02em;
+            --digital-line-height: 0.96;
+            --digital-scale: 1;
+            --digital-fine-scale: 1;
+            --digital-fine-spacing: 0em;
+
+            /* ค่าปรับจูนเฉพาะโหมดลิฟต์เต็มจอ */
+            --elev-gap: 0.2rem;
+            --elev-scale-6: 1;
+            --elev-scale-4: 1;
+        }
+
         /* ฟอนต์หลักภาษาไทยและตัวเลข */
         body {
             font-family: 'Prompt', sans-serif;
@@ -29,12 +55,20 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* ฟอนต์ตัวเลข Digital 7-Segment ตัวบางปกติ (ไม่มีเงาเลข 888) */
+        /* ฟอนต์ตัวเลข Digital ที่เปลี่ยนได้และปรับขนาด/ระยะห่างอัตโนมัติ */
         .font-digital {
-            font-family: 'alarm clock', 'DSEG7-Classic', monospace;
-            font-weight: 400;
-            font-style: normal;
-            letter-spacing: 0.02em;
+            font-family: var(--digital-font);
+            font-weight: var(--digital-font-weight);
+            font-style: var(--digital-font-style);
+            letter-spacing: calc(var(--digital-letter-spacing) + var(--digital-fine-spacing));
+            line-height: var(--digital-line-height);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ตัวคูณขนาดเฉพาะตัวเลขความเร็วหลักบนหน้าปัดดิจิทัล */
+        .main-digital-scaled {
+            font-size: calc(clamp(4.4rem, 15vw, 11.5rem) * var(--digital-scale) * var(--digital-fine-scale));
+            line-height: var(--digital-line-height);
         }
 
         /* ฟอนต์ Exo 2 / Montserrat ตัวปกติสำหรับตัวเลขบนหน้าปัดเข็ม */
@@ -58,6 +92,11 @@
                 linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
             background-size: 100% 100%, 28px 28px, 28px 28px;
+        }
+
+        /* โหมดสะท้อนกระจกหน้ารถ (HUD Mirror Mode) */
+        .hud-mirror-active {
+            transform: scaleX(-1);
         }
 
         /* สีเรืองแสงคมชัดสำหรับหน้าปัดดิจิทัล */
@@ -85,14 +124,26 @@
             color: #c084fc;
             text-shadow: 0 0 16px rgba(192, 132, 252, 0.65), 0 0 36px rgba(192, 132, 252, 0.3);
         }
+        .speed-unit {
+           font-family: 'Sarabun', sans-serif;
+           font-size: 2.5rem;
+         }       
+        /* เอฟเฟกต์กะพริบเตือนเมื่อความเร็วเกิน Redline */
+        @keyframes dangerPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.72; }
+        }
+        .speed-danger-pulse {
+            animation: dangerPulse 0.8s ease-in-out infinite;
+        }
 
-        /* เอฟเฟกต์แสง LED ลิฟต์เต็มจอ (ใช้ฟอนต์ alarm clock) */
+        /* เอฟเฟกต์แสง LED ลิฟต์เต็มจอ (รองรับทุกฟอนต์ด้วย CSS Variables) */
         .elevator-display-6 {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
             width: 100%;
             max-width: 100vw;
-            gap: clamp(0.05rem, 0.25vw, 0.25rem);
+            gap: var(--elev-gap);
             padding: 0 clamp(0.1rem, 0.5vw, 0.5rem);
             align-items: center;
             justify-items: center;
@@ -103,8 +154,8 @@
             grid-template-columns: repeat(4, minmax(0, 1fr));
             width: 100%;
             max-width: min(98vw, 1020px);
-            gap: clamp(0.24rem, 0.25vw, 0.25rem);
-            padding: 0 clamp(-0.1rem, -0.5vw, -0.5rem);
+            gap: var(--elev-gap);
+            padding: 0 clamp(0.1rem, 0.5vw, 0.5rem);
             align-items: center;
             justify-items: center;
         }
@@ -115,20 +166,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'alarm clock', 'DSEG7-Classic', monospace;
-            font-weight: 400;
-            font-style: normal;
-            line-height: 0.88;
-            letter-spacing: 0.00em;
+            font-family: var(--digital-font);
+            font-weight: var(--digital-font-weight);
+            font-style: var(--digital-font-style);
+            line-height: var(--digital-font-height);
+            letter-spacing: 0;
             user-select: none;
         }
 
         .elevator-slot-6 {
-            font-size: clamp(4.2rem, 29.5vw, 68vh);
+            font-size: calc(clamp(3.6rem, 24vw, 56vh) * var(--elev-scale-6) * var(--digital-fine-scale));
         }
 
         .elevator-slot-4 {
-            font-size: clamp(5.8rem, 40vw, 62vh);
+            font-size: calc(clamp(5.2rem, 34vw, 58vh) * var(--elev-scale-4) * var(--digital-fine-scale));
         }
 
         .elevator-ghost {
@@ -214,8 +265,8 @@
                     </svg>
                 </button>
 
-                <!-- ปุ่มตั้งค่าเกณฑ์สี -->
-                <button onclick="openSettingsModal()" title="ตั้งค่าเกณฑ์สีแจ้งเตือนความเร็ว" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
+                <!-- ปุ่มตั้งค่าเกณฑ์สีและฟอนต์ -->
+                <button onclick="openSettingsModal()" title="ตั้งค่าเกณฑ์สีแจ้งเตือนและฟอนต์ดิจิทัล" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"></circle>
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -332,6 +383,25 @@
             </div>
         </section>
 
+        <!-- 3.8 แถบเลือกฟอนต์ด่วนบนหน้าหลัก (Quick Digital Font Selector) -->
+        <section class="mb-3 bg-slate-900/85 border border-slate-800 rounded-2xl px-3 py-2.5 shadow-lg flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                    ฟอนต์ตัวเลข:
+                </span>
+                <span id="quick-font-active-name" class="text-[10px] px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-medium sm:hidden">
+                    Alarm Clock
+                </span>
+            </div>
+            <div id="quick-font-buttons" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1">
+                <!-- สร้างปุ่มฟอนต์ทั้งหมดจาก JS -->
+            </div>
+            <button onclick="openSettingsModal()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 shrink-0 transition">
+                ปรับละเอียด
+            </button>
+        </section>
+
         <!-- 4. หน้าปัดแสดงผลหลัก (Main Gauge Card) -->
         <main class="flex-1 flex flex-col items-center justify-center my-1">
             <div id="gauge-card" class="w-full relative bg-slate-950/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col items-center justify-between overflow-hidden transition-colors duration-300">
@@ -361,16 +431,16 @@
                     </span>
                 </div>
 
-                <!-- A) มุมมองหน้าปัดดิจิทัล (Digital 7-Segment ไม่มีเงาเลข 888) -->
-                <div id="digital-view" class="flex flex-col items-center justify-center my-4 sm:my-6 min-h-[6.5rem] sm:min-h-[9.5rem] md:min-h-[11.5rem] w-full">
-                    <div id="main-digital-value" class="font-digital glow-green text-[5.5rem] sm:text-[9.5rem] md:text-[12.5rem] leading-none transition-colors duration-200">
+                <!-- A) มุมมองหน้าปัดดิจิทัล (เปลี่ยนฟอนต์และปรับขนาด/ระยะห่างอัตโนมัติ) -->
+                <div id="digital-view" class="flex flex-col items-center justify-center my-4 sm:my-6 min-h-[7rem] sm:min-h-[10rem] md:min-h-[12rem] w-full overflow-hidden">
+                    <div id="main-digital-value" class="font-digital main-digital-scaled glow-green transition-colors duration-200 whitespace-nowrap text-center">
                         0.0
                     </div>
 
                     <!-- แถบแสดงระยะทางสะสม (Trip Odometer) หรือข้อมูลชั้นสำหรับโหมดความสูง/ระยะห่าง -->
                     <div id="sub-readout-pill" class="mt-4 flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800">
                         <span id="sub-pill-label" class="text-xs font-semibold tracking-wider text-slate-400">TRIP</span>
-                        <span id="digital-trip-value" class="font-digital text-xl sm:text-4xl text-amber-300">0.0</span>
+                        <span id="digital-trip-value" class="font-digital text-xl sm:text-4xl text-amber-300">0.00</span>
                         <span id="digital-trip-unit" class="text-xs sm:text-sm text-slate-400">km</span>
                     </div>
 
@@ -425,9 +495,9 @@
 
                         <g transform="translate(200, 316)">
                             <rect x="10" y="-90" width="140" height="85" rx="14" fill="#060912" stroke="#1e293b" stroke-width="1.5" />
-                            <text id="analog-digital-readout" x="82" y="-45" text-anchor="middle" class="font-digital" fill="#00ff66" style="font-size: 48px;">0.0</text>
+                            <text id="analog-digital-readout" x="80" y="-45" text-anchor="middle" class="font-digital" fill="#00ff66" style="font-size: 46px;">0.0</text>
                             <text id="analog-unit-readout" x="80" y="30" text-anchor="middle" class="font-exo2" fill="#94a3b8" style="font-size: 20px; letter-spacing: 0.05em; display: none;">km/h</text>
-                            <text id="analog-trip-readout" x="82" y="-12" text-anchor="middle" class="font-digital" fill="#fbbf24" style="font-size: 30.0px;">0.0 km</text>
+                            <text id="analog-trip-readout" x="80" y="-12" text-anchor="middle" class="font-digital" fill="#fbbf24" style="font-size: 28px;">0.00</text>
                         </g>
 
                         <g id="analog-needle-group" transform="rotate(0, 200, 200)" filter="url(#needleGlow)">
@@ -511,7 +581,7 @@
                 <div class="bg-slate-950/75 p-3 rounded-xl border border-purple-500/30">
                     <div class="flex justify-between text-xs mb-2">
                         <span class="text-purple-300">จำลองเหนือ/ใต้ (m):</span>
-                        <span id="demo-ns-label" class="font-bold text-purple-300">0 ม. (ชั้น 0)</span>
+                        <span id="demo-ns-label" class="font-bold text-purple-300">0 ม. (ชั้น G)</span>
                     </div>
                     <input type="range" id="demo-ns-slider" min="-50000" max="50000" step="100" value="0" oninput="handleDemoSlider()" class="w-full">
                     <div class="flex justify-between text-[10px] text-slate-500 mt-1">
@@ -594,26 +664,25 @@
             </div>
         </div>
 
-        <!-- พื้นที่แสดงผลตัวเลข alarm clock แบบพอดีจอแนวนอนไม่ล้นไม่เพี้ยน -->
+        <!-- พื้นที่แสดงผลตัวเลขแบบพอดีจอแนวนอนไม่ล้นไม่เพี้ยน -->
         <div class="flex-1 flex flex-col items-center justify-center w-full min-h-0 px-1 gap-3 sm:gap-5">
             <div id="elevator-digits-grid" class="elevator-display-6"></div>
 
             <!-- ลูกศรสามเหลี่ยมขึ้น (เขียว) และลง (แดง) อยู่ใต้ตัวเลข -->
-            <div class="flex items-center justify-center gap-12 sm:gap-20 shrink-0">
+            <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-16 shrink-0">
                 <svg class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" viewBox="0 0 64 64">
                     <polygon id="elev-arrow-up" points="32,8 8,54 56,54" class="elevator-arrow-off" />
                 </svg>
                 <svg class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" viewBox="0 0 64 64">
                     <polygon id="elev-arrow-down" points="32,56 8,10 56,10" class="elevator-arrow-off" />
                 </svg>
-                <div id="speed-value" class="font-digital glow-green text-[4.5rem] sm:text-[4.5rem] md:text-[4.5rem] leading-none transition-colors duration-200">
-                        0.0
+                <div id="speed-value" class="font-digital glow-green text-[2.8rem] sm:text-[4rem] leading-none transition-colors duration-200">
+                    0.0
                 </div>
             </div>
-            
         </div>
-        
-        <!-- แถบปุ่มด้านล่างสไตล์เดียวกับภาพตัวอย่าง -->
+
+        <!-- แถบปุ่มด้านล่าง -->
         <div class="flex items-center justify-center gap-3 pb-2 z-10">
             <div class="px-5 py-2 rounded-xl border border-emerald-500/40 bg-zinc-950 text-emerald-400 text-xs sm:text-sm font-semibold min-w-[140px] text-center" id="elev-bottom-info">
                 0.00 km
@@ -673,37 +742,85 @@
         </div>
     </div>
 
-    <!-- Modal 2: หน้าต่างตั้งค่าเกณฑ์สีแจ้งเตือนความเร็ว -->
+    <!-- Modal 2: หน้าต่างตั้งค่าเกณฑ์สีแจ้งเตือนความเร็ว & ฟอนต์ตัวเลขดิจิทัล -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-lg font-bold text-white">ตั้งค่าเกณฑ์สีแจ้งเตือนความเร็ว</h2>
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3 shrink-0">
+                <div>
+                    <h2 class="text-lg font-bold text-white">ตั้งค่าฟอนต์ดิจิทัลและเกณฑ์สี</h2>
+                    <p class="text-[11px] text-slate-400">ระบบปรับขนาดและระยะห่างอัตโนมัติ (Auto-Calibration) ให้เหมาะกับแต่ละฟอนต์</p>
+                </div>
                 <button onclick="closeSettingsModal()" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-sm">✕</button>
             </div>
 
-            <p class="text-xs text-slate-400 mb-5">
-                กำหนดช่วงความเร็ว (km/h) เพื่อเปลี่ยนสีตัวเลขบนหน้าปัดอัตโนมัติ (ระบบจะแปลงเป็น mph และ m/s ให้อัตโนมัติ)
-            </p>
-
-            <div class="space-y-4">
-                <div class="bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800">
-                    <label class="flex items-center justify-between text-sm font-medium text-[#ffcc00] mb-2">
-                        <span>เริ่มเปลี่ยนเป็นสีเหลือง</span>
-                        <span id="setting-yellow-val" class="font-bold">110.0 km/h</span>
-                    </label>
-                    <input type="range" id="input-yellow-threshold" min="15" max="160" step="1" value="110" oninput="previewSettings()" class="w-full">
+            <div class="flex-1 overflow-y-auto space-y-4 pr-1">
+                <!-- Live Preview ตัวเลข -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">ตัวอย่างการแสดงผล (Live Preview)</div>
+                    <div id="settings-font-preview" class="font-digital glow-green text-5xl sm:text-6xl leading-none py-1 transition-all duration-150">
+                        128.5
+                    </div>
+                    <div id="settings-font-meta" class="text-[11px] text-slate-400">Alarm Clock • Auto Scale: 1.00x • Spacing: +0.02em</div>
                 </div>
 
-                <div class="bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800">
-                    <label class="flex items-center justify-between text-sm font-medium text-[#ff3333] mb-2">
-                        <span>เริ่มเปลี่ยนเป็นสีแดง (Redline)</span>
-                        <span id="setting-red-val" class="font-bold">120.0 km/h</span>
-                    </label>
-                    <input type="range" id="input-red-threshold" min="25" max="180" step="1" value="120" oninput="previewSettings()" class="w-full">
+                <!-- ตัวเลือกฟอนต์ดิจิทัล 8 รูปแบบ -->
+                <div class="bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-semibold text-cyan-300">เลือกรูปแบบฟอนต์ตัวเลข (7/14-Segment)</span>
+                        <span class="text-[10px] text-slate-500">8 ฟอนต์</span>
+                    </div>
+                    <div id="settings-font-grid" class="grid grid-cols-2 gap-2">
+                        <!-- สร้างจาก JS -->
+                    </div>
+                </div>
+
+                <!-- ปรับละเอียด (Fine-Tune) ขนาดและระยะห่าง -->
+                <div class="bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-semibold text-slate-200">ปรับละเอียดเพิ่มเติม (Fine-Tune)</span>
+                        <button type="button" onclick="resetFontFineTune()" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                            คืนค่า Auto ตามฟอนต์
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                            <span>ตัวคูณขนาดเพิ่มเติม (Scale)</span>
+                            <span id="setting-fine-scale-val" class="font-bold text-cyan-300">1.00x</span>
+                        </label>
+                        <input type="range" id="input-fine-scale" min="0.70" max="1.30" step="0.02" value="1.00" oninput="previewFontFineTune()" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                            <span>ปรับระยะห่างระหว่างหลัก (Letter Spacing)</span>
+                            <span id="setting-fine-spacing-val" class="font-bold text-cyan-300">+0.00em</span>
+                        </label>
+                        <input type="range" id="input-fine-spacing" min="-0.08" max="0.16" step="0.01" value="0.00" oninput="previewFontFineTune()" class="w-full">
+                    </div>
+                </div>
+
+                <!-- เกณฑ์สีแจ้งเตือนความเร็ว -->
+                <div class="space-y-3 pt-1">
+                    <div class="bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800">
+                        <label class="flex items-center justify-between text-sm font-medium text-[#ffcc00] mb-2">
+                            <span>เริ่มเปลี่ยนเป็นสีเหลือง</span>
+                            <span id="setting-yellow-val" class="font-bold">110.0 km/h</span>
+                        </label>
+                        <input type="range" id="input-yellow-threshold" min="15" max="160" step="1" value="110" oninput="previewSettings()" class="w-full">
+                    </div>
+
+                    <div class="bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800">
+                        <label class="flex items-center justify-between text-sm font-medium text-[#ff3333] mb-2">
+                            <span>เริ่มเปลี่ยนเป็นสีแดง (Redline)</span>
+                            <span id="setting-red-val" class="font-bold">120.0 km/h</span>
+                        </label>
+                        <input type="range" id="input-red-threshold" min="25" max="180" step="1" value="120" oninput="previewSettings()" class="w-full">
+                    </div>
                 </div>
             </div>
 
-            <div class="mt-6 flex items-center gap-3">
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center gap-3 shrink-0">
                 <button onclick="restoreLegalThresholds()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
                     คืนค่าตามกฎหมายโหมดนี้
                 </button>
@@ -720,6 +837,150 @@
     </div>
 
     <script>
+        // =========================================================================
+        // 0. คลังฟอนต์ดิจิทัลพร้อมค่าปรับขนาดและระยะห่างอัตโนมัติ (Auto-Calibration per Font)
+        // =========================================================================
+        const DIGITAL_FONTS = {
+            alarm_clock: {
+                id: 'alarm_clock',
+                label: 'Alarm Clock',
+                tag: '7-Seg',
+                fontFamily: "'alarm clock', 'DSEG7-Classic', monospace",
+                fontStyle: 'normal',
+                fontWeight: '400',
+                letterSpacing: '0.02em',
+                lineHeight: '0.92',
+                scale: 1.10,
+                elevScale6: 1.00,
+                elevScale4: 1.00,
+                elevGap: 'clamp(0.05rem, 0.25vw, 0.25rem)',
+                analogFontSize: 46,
+                analogTripSize: 28,
+                fontElevatorHeight: '0.9'
+            },
+            dseg7_classic: {
+                id: 'dseg7_classic',
+                label: 'DSEG7-Classic',
+                tag: '7-Seg',
+                fontFamily: "'DSEG7-Classic', monospace",
+                fontStyle: 'italic',
+                fontWeight: '400',
+                letterSpacing: '0.03em',
+                lineHeight: '1.06',
+                scale: 0.78,
+                elevScale6: 0.80,
+                elevScale4: 0.82,
+                elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
+                analogFontSize: 34,
+                analogTripSize: 21,
+                fontElevatorHeight: '1.1'
+            },
+            dseg14_classic: {
+                id: 'dseg14_classic',
+                label: 'DSEG14-Classic',
+                tag: '14-Seg',
+                fontFamily: "'DSEG14-Classic', monospace",
+                fontStyle: 'italic',
+                fontWeight: '400',
+                letterSpacing: '0.03em',
+                lineHeight: '1.06',
+                scale: 0.78,
+                elevScale6: 0.80,
+                elevScale4: 0.82,
+                elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
+                analogFontSize: 33,
+                analogTripSize: 21,
+                fontElevatorHeight: '1.1'
+            },
+            dseg7_modern: {
+                id: 'dseg7_modern',
+                label: 'DSEG7-Modern',
+                tag: '7-Seg',
+                fontFamily: "'DSEG7-Modern', monospace",
+                fontStyle: 'italic',
+                fontWeight: '400',
+                letterSpacing: '0.03em',
+                lineHeight: '1.06',
+                scale: 0.79,
+                elevScale6: 0.81,
+                elevScale4: 0.83,
+                elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
+                analogFontSize: 34,
+                analogTripSize: 21,
+                fontElevatorHeight: '1.1'
+            },
+            dseg14_modern: {
+                id: 'dseg14_modern',
+                label: 'DSEG14-Modern',
+                tag: '14-Seg',
+                fontFamily: "'DSEG14-Modern', monospace",
+                fontStyle: 'italic',
+                fontWeight: '400',
+                letterSpacing: '0.03em',
+                lineHeight: '1.06',
+                scale: 0.79,
+                elevScale6: 0.81,
+                elevScale4: 0.83,
+                elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
+                analogFontSize: 33,
+                analogTripSize: 21,
+                fontElevatorHeight: '1.1'
+            },
+            digital7_mono: {
+                id: 'digital7_mono',
+                label: 'Digital-7 Mono',
+                tag: '7-Seg',
+                fontFamily: "'Digital-7 Mono', monospace",
+                fontStyle: 'normal',
+                fontWeight: '400',
+                letterSpacing: '0.01em',
+                lineHeight: '0.94',
+                scale: 1.24,
+                elevScale6: 1.04,
+                elevScale4: 1.02,
+                elevGap: 'clamp(0.1rem, 0.35vw, 0.35rem)',
+                analogFontSize: 48,
+                analogTripSize: 29,
+                fontElevatorHeight: '0.9'
+            },
+            ds_digital: {
+                id: 'ds_digital',
+                label: 'DS-Digital',
+                tag: '7-Seg',
+                fontFamily: "'DS-Digital', sans-serif",
+                fontStyle: 'italic',
+                fontWeight: '700',
+                letterSpacing: '0.02em',
+                lineHeight: '0.92',
+                scale: 1.06,
+                elevScale6: 1.02,
+                elevScale4: 1.02,
+                elevGap: 'clamp(0.12rem, 0.4vw, 0.4rem)',
+                analogFontSize: 48,
+                analogTripSize: 29,
+                fontElevatorHeight: '0.9'
+            },
+            orbitron: {
+                id: 'orbitron',
+                label: 'Orbitron',
+                tag: 'Sci-Fi',
+                fontFamily: "'Orbitron', sans-serif",
+                fontStyle: 'normal',
+                fontWeight: '700',
+                letterSpacing: '0.03em',
+                lineHeight: '1.08',
+                scale: 0.80,
+                elevScale6: 0.78,
+                elevScale4: 0.80,
+                elevGap: 'clamp(0.2rem, 0.55vw, 0.5rem)',
+                analogFontSize: 36,
+                analogTripSize: 22,
+                fontElevatorHeight: '0.9'
+            }
+        };
+
+        const DIGITAL_FONT_KEYS = Object.keys(DIGITAL_FONTS);
+
         // =========================================================================
         // 1. ค่าคงที่ กฎเกณฑ์ความเร็ว (7 โหมด) และยานพาหนะ (4 ประเภท)
         // =========================================================================
@@ -828,6 +1089,11 @@
             altUnit: 'm',             // 'm' | 'ft'
             distUnit: 'km',           // 'km' | 'mi'
 
+            // ฟอนต์ดิจิทัลและการปรับละเอียด (Fine-Tune)
+            digitalFontId: 'alarm_clock',
+            fontFineScale: 1.0,
+            fontFineSpacing: 0.0,
+
             // สถานที่เป้าหมายที่บันทึกไว้ (สูงสุด 6 ที่)
             locations: JSON.parse(JSON.stringify(DEFAULT_LOCATIONS)),
             selectedLocationIndex: 0,
@@ -884,6 +1150,152 @@
         };
 
         // =========================================================================
+        // 2.5 ระบบนำฟอนต์และค่าปรับจูนอัตโนมัติ (CSS Custom Properties) มาใช้งาน
+        // =========================================================================
+        function applyDigitalFont(fontId, notify = false) {
+            const preset = DIGITAL_FONTS[fontId] || DIGITAL_FONTS.alarm_clock;
+            appState.digitalFontId = preset.id;
+
+            const root = document.documentElement;
+            root.style.setProperty('--digital-font', preset.fontFamily);
+            root.style.setProperty('--digital-font-style', preset.fontStyle);
+            root.style.setProperty('--digital-font-weight', preset.fontWeight);
+            root.style.setProperty('--digital-font-height', preset.fontElevatorHeight);
+            root.style.setProperty('--digital-letter-spacing', preset.letterSpacing);
+            root.style.setProperty('--digital-line-height', preset.lineHeight);
+            root.style.setProperty('--digital-scale', String(preset.scale));
+            root.style.setProperty('--digital-fine-scale', String(appState.fontFineScale));
+            root.style.setProperty('--digital-fine-spacing', `${appState.fontFineSpacing.toFixed(2)}em`);
+            root.style.setProperty('--elev-gap', preset.elevGap);
+            root.style.setProperty('--elev-scale-6', String(preset.elevScale6));
+            root.style.setProperty('--elev-scale-4', String(preset.elevScale4));
+
+            // ปรับขนาดตัวเลขในหน้าปัดเข็ม SVG ให้พอดีกรอบตามแต่ละฟอนต์
+            const analogReadout = document.getElementById('analog-digital-readout');
+            const analogTrip = document.getElementById('analog-trip-readout');
+            if (analogReadout) {
+                const scaledSize = Math.round(preset.analogFontSize * appState.fontFineScale);
+                analogReadout.style.fontSize = `${scaledSize}px`;
+            }
+            if (analogTrip) {
+                const scaledTripSize = Math.round(preset.analogTripSize * appState.fontFineScale);
+                analogTrip.style.fontSize = `${scaledTripSize}px`;
+            }
+
+            // อัปเดตชื่อฟอนต์ปัจจุบันและปุ่มเลือกฟอนต์ด่วน
+            const activeNameEl = document.getElementById('quick-font-active-name');
+            if (activeNameEl) activeNameEl.textContent = preset.label;
+
+            const metaEl = document.getElementById('settings-font-meta');
+            if (metaEl) {
+                const totalScale = (preset.scale * appState.fontFineScale).toFixed(2);
+                const sign = appState.fontFineSpacing >= 0 ? '+' : '';
+                metaEl.textContent = `${preset.label} (${preset.tag}) • Scale: ${totalScale}x • Spacing: ${preset.letterSpacing} (${sign}${appState.fontFineSpacing.toFixed(2)}em)`;
+            }
+
+            renderQuickFontButtons();
+            renderSettingsFontGrid();
+            saveStateToStorage();
+
+            if (appState.isElevatorOpen) {
+                renderElevatorOverlay();
+            }
+
+            if (notify) {
+                showToast(`เปลี่ยนฟอนต์เป็น ${preset.label} (${preset.tag}) แล้ว`);
+            }
+        }
+
+        function selectDigitalFont(fontId) {
+            if (!DIGITAL_FONTS[fontId]) return;
+            appState.fontFineScale = 1.0;
+            appState.fontFineSpacing = 0.0;
+            const scaleSlider = document.getElementById('input-fine-scale');
+            const spacingSlider = document.getElementById('input-fine-spacing');
+            if (scaleSlider) scaleSlider.value = '1.00';
+            if (spacingSlider) spacingSlider.value = '0.00';
+            updateFineTuneLabels();
+            applyDigitalFont(fontId, true);
+        }
+
+        function updateFineTuneLabels() {
+            const scaleValEl = document.getElementById('setting-fine-scale-val');
+            const spacingValEl = document.getElementById('setting-fine-spacing-val');
+            if (scaleValEl) scaleValEl.textContent = `${appState.fontFineScale.toFixed(2)}x`;
+            if (spacingValEl) {
+                const sign = appState.fontFineSpacing >= 0 ? '+' : '';
+                spacingValEl.textContent = `${sign}${appState.fontFineSpacing.toFixed(2)}em`;
+            }
+        }
+
+        function previewFontFineTune() {
+            const scaleSlider = document.getElementById('input-fine-scale');
+            const spacingSlider = document.getElementById('input-fine-spacing');
+            appState.fontFineScale = parseFloat(scaleSlider.value);
+            appState.fontFineSpacing = parseFloat(spacingSlider.value);
+            updateFineTuneLabels();
+            applyDigitalFont(appState.digitalFontId, false);
+        }
+
+        function resetFontFineTune() {
+            appState.fontFineScale = 1.0;
+            appState.fontFineSpacing = 0.0;
+            const scaleSlider = document.getElementById('input-fine-scale');
+            const spacingSlider = document.getElementById('input-fine-spacing');
+            if (scaleSlider) scaleSlider.value = '1.00';
+            if (spacingSlider) spacingSlider.value = '0.00';
+            updateFineTuneLabels();
+            applyDigitalFont(appState.digitalFontId, false);
+            showToast('คืนค่าขนาดและระยะห่างอัตโนมัติ (Auto) ตามฟอนต์แล้ว');
+        }
+
+        function renderQuickFontButtons() {
+            const container = document.getElementById('quick-font-buttons');
+            if (!container) return;
+            container.innerHTML = '';
+
+            DIGITAL_FONT_KEYS.forEach((key) => {
+                const f = DIGITAL_FONTS[key];
+                const isActive = key === appState.digitalFontId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectDigitalFont(key);
+                btn.className = isActive
+                    ? 'px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all bg-cyan-500/20 text-cyan-200 border border-cyan-400/60 shadow-sm shrink-0'
+                    : 'px-2.5 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap transition-all bg-slate-950/70 text-slate-400 hover:text-slate-100 border border-slate-800 shrink-0';
+                btn.innerHTML = `${f.label} <span class="text-[9px] opacity-70 ml-0.5">${f.tag}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSettingsFontGrid() {
+            const grid = document.getElementById('settings-font-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            DIGITAL_FONT_KEYS.forEach((key) => {
+                const f = DIGITAL_FONTS[key];
+                const isActive = key === appState.digitalFontId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectDigitalFont(key);
+                btn.className = isActive
+                    ? 'p-2.5 rounded-xl text-left transition-all bg-cyan-500/20 border border-cyan-400/70 text-white shadow-sm'
+                    : 'p-2.5 rounded-xl text-left transition-all bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300';
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs font-semibold truncate">${f.label}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-950/80 text-cyan-300 border border-slate-700 shrink-0">${f.tag}</span>
+                    </div>
+                    <div class="mt-1 text-lg leading-tight text-emerald-400 truncate" style="font-family: ${f.fontFamily}; font-style: ${f.fontStyle}; font-weight: ${f.fontWeight}; letter-spacing: ${f.letterSpacing};">
+                        120.5
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        // =========================================================================
         // 3. ระบบบันทึกและกู้คืนข้อมูลต่อเนื่องข้ามแอป (localStorage Persistence)
         // =========================================================================
         function saveStateToStorage() {
@@ -896,6 +1308,9 @@
                     speedUnit: appState.speedUnit,
                     altUnit: appState.altUnit,
                     distUnit: appState.distUnit,
+                    digitalFontId: appState.digitalFontId,
+                    fontFineScale: appState.fontFineScale,
+                    fontFineSpacing: appState.fontFineSpacing,
                     locations: appState.locations,
                     selectedLocationIndex: appState.selectedLocationIndex,
                     totalDistanceM: appState.totalDistanceM,
@@ -934,6 +1349,14 @@
                 if (['kmh', 'mph', 'ms'].includes(saved.speedUnit)) appState.speedUnit = saved.speedUnit;
                 if (['m', 'ft'].includes(saved.altUnit)) appState.altUnit = saved.altUnit;
                 if (['km', 'mi'].includes(saved.distUnit)) appState.distUnit = saved.distUnit;
+
+                if (DIGITAL_FONTS[saved.digitalFontId]) appState.digitalFontId = saved.digitalFontId;
+                if (typeof saved.fontFineScale === 'number' && !isNaN(saved.fontFineScale)) {
+                    appState.fontFineScale = Math.min(1.3, Math.max(0.7, saved.fontFineScale));
+                }
+                if (typeof saved.fontFineSpacing === 'number' && !isNaN(saved.fontFineSpacing)) {
+                    appState.fontFineSpacing = Math.min(0.16, Math.max(-0.08, saved.fontFineSpacing));
+                }
 
                 if (Array.isArray(saved.locations) && saved.locations.length === 6) {
                     appState.locations = saved.locations;
@@ -1009,6 +1432,7 @@
         // =========================================================================
         window.onload = function () {
             const restored = loadStateFromStorage();
+            applyDigitalFont(appState.digitalFontId, false);
             syncVehicleAndRoadUI(false, !restored || !appState.isCustomThreshold);
             syncModeTabsUI();
             renderLocationButtons();
@@ -1027,6 +1451,7 @@
                 saveStateToStorage();
             } else if (document.visibilityState === 'visible') {
                 loadStateFromStorage();
+                applyDigitalFont(appState.digitalFontId, false);
                 if (appState.watchId === null && 'geolocation' in navigator) {
                     startGPSTracking();
                 }
@@ -1038,6 +1463,7 @@
         window.addEventListener('beforeunload', saveStateToStorage);
         window.addEventListener('pageshow', () => {
             loadStateFromStorage();
+            applyDigitalFont(appState.digitalFontId, false);
             renderAll();
         });
 
@@ -1252,7 +1678,6 @@
                     }
                 }
 
-                // คำนวณทิศทางเหนือ/ใต้ เทียบกับสถานที่เป้าหมาย
                 const curNs = getNorthSouthOffsetMeters();
                 if (curNs !== null) {
                     if (appState.prevNsOffsetM !== null) {
@@ -1449,7 +1874,7 @@
         }
 
         // =========================================================================
-        // 8. โหมดจำลองลิฟต์เต็มจอ (ฟอนต์ alarm clock: ระยะทาง 6 หลัก / ความสูง 4 หลัก)
+        // 8. โหมดจำลองลิฟต์เต็มจอ (รองรับทุกฟอนต์: ระยะทาง 6 หลัก / ความสูง 4 หลัก)
         // =========================================================================
         function computeDistanceFloorString(nsMeters) {
             if (nsMeters === null || isNaN(nsMeters)) return '     G';
@@ -1500,7 +1925,7 @@
 
                 const target = getSelectedLocation();
                 if (titleEl) titleEl.textContent = `ลิฟต์ระยะห่าง 6 หลัก • ${target.name}`;
-                if (subEl) subEl.textContent = '100 ม. = 1 ชั้น (ทิศเหนือ = เลขปกติ / ทิศใต้ = B)';
+                if (subEl) subEl.textContent = ' ';
 
                 if (distM !== null) {
                     const distVal = appState.distUnit === 'mi'
@@ -1516,7 +1941,7 @@
                 direction = appState.altDirection;
 
                 if (titleEl) titleEl.textContent = 'ลิฟต์ระดับความสูง 4 หลัก';
-                if (subEl) subEl.textContent = 'ทุกๆ 3 ม. = 1 ชั้น (0 ม. = ชั้น G / ต่ำกว่า 0 ม. = B)';
+                if (subEl) subEl.textContent = ' ';
                 const altVal = appState.altUnit === 'ft'
                     ? `${Math.round(appState.rawAltitudeM * 3.2808399)} ft`
                     : `${Math.round(appState.rawAltitudeM)} m`;
@@ -1794,12 +2219,10 @@
                 ? (appState.altUnit === 'm' ? Math.round(appState.maxAltitudeM) : Math.round(appState.maxAltitudeM * 3.2808399))
                 : 0;
 
-            // อัปเดตระยะทางสะสมการ์ดล่าง
             document.getElementById('footer-trip-value').textContent = formattedTrip;
             document.getElementById('footer-trip-unit').textContent = tripUnitLabel;
             document.getElementById('analog-trip-readout').textContent = `${formattedTrip}`;
 
-            // ตรวจสอบโซนสีความเร็ว
             const vSpec = VEHICLE_SPECS[appState.vehicleType];
             let isRed = false;
             let isYellow = false;
@@ -1844,6 +2267,7 @@
             mainDigitalEl.classList.remove('glow-green', 'glow-yellow', 'glow-red', 'glow-cyan', 'glow-purple', 'speed-danger-pulse');
             gaugeCardEl.classList.remove('border-amber-500/50', 'border-rose-500/70', 'border-purple-500/40', 'border-slate-800');
             speedMini.classList.remove('glow-green', 'glow-yellow', 'glow-red');
+
             if (appState.mode === 'speed') {
                 subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ความเร็วปัจจุบัน (${vSpec.name})`;
                 document.getElementById('redline-status-badge').textContent = `Redline: ${getRedlineInUnit(appState.speedUnit).toFixed(1)} ${speedUnitLabel}`;
@@ -1877,7 +2301,7 @@
                 uBtn3.className = appState.speedUnit === 'ms' ? activeUnitBtnCls : inactiveUnitBtnCls;
 
                 mainDigitalEl.textContent = formattedSpeed;
-                speedMini.textContent = `${formattedSpeed} ${speedUnitLabel}`;
+                speedMini.innerHTML = `<span class="speed-num">${formattedSpeed}</span> <span class="speed-unit">${speedUnitLabel}</span>`;
                 const analogReadout = document.getElementById('analog-digital-readout');
                 const analogUnit = document.getElementById('analog-unit-readout');
                 analogReadout.textContent = formattedSpeed;
@@ -1945,16 +2369,9 @@
                 digitalView.classList.remove('hidden');
                 btnElevator.classList.remove('hidden');
                 btnElevatorText.textContent = 'เปิดโหมดจำลองลิฟต์เต็มจอ (4 หลัก)';
-                speedMini.textContent = `${formattedSpeed} ${speedUnitLabel}`;;
-                if (zone === 'green') {
-                    speedMini.classList.add('glow-green');
-                }
-                if (zone === 'yellow') {
-                    speedMini.classList.add('glow-yellow');
-                }
-                if (zone === 'red') {
-                    speedMini.classList.add('glow-red');
-                }
+                speedMini.innerHTML = `<span class="speed-num">${formattedSpeed}</span> <span class="speed-unit">${speedUnitLabel}</span>`;
+                speedMini.classList.add(zone === 'red' ? 'glow-red' : zone === 'yellow' ? 'glow-yellow' : 'glow-green');
+
                 const altFloor = computeAltitudeFloorString(appState.rawAltitudeM).trim().toUpperCase();
                 subPillLabel.textContent = 'FLOOR';
                 subPillValue.textContent = altFloor;
@@ -1997,7 +2414,6 @@
                 document.getElementById('footer-sec-unit').textContent = speedUnitLabel;
 
             } else {
-                // โหมดวัดระยะห่าง GPS จากสถานที่เป้าหมายที่กำหนดเอง
                 const target = getSelectedLocation();
                 const distM = getDistanceToTargetMeters();
                 const nsM = getNorthSouthOffsetMeters();
@@ -2008,16 +2424,9 @@
                 digitalView.classList.remove('hidden');
                 btnElevator.classList.remove('hidden');
                 btnElevatorText.textContent = 'เปิดโหมดจำลองลิฟต์เต็มจอ (6 หลัก)';
-                speedMini.textContent = `${formattedSpeed} ${speedUnitLabel}`;;
-                if (zone === 'green') {
-                    speedMini.classList.add('glow-green');
-                }
-                if (zone === 'yellow') {
-                    speedMini.classList.add('glow-yellow');
-                }
-                if (zone === 'red') {
-                    speedMini.classList.add('glow-red');
-                }
+                speedMini.innerHTML = `<span class="speed-num">${formattedSpeed}</span> <span class="speed-unit">${speedUnitLabel}</span>`;
+                speedMini.classList.add(zone === 'red' ? 'glow-red' : zone === 'yellow' ? 'glow-yellow' : 'glow-green');
+
                 uBtn1.textContent = 'กิโลเมตร (km)';
                 uBtn2.textContent = 'ไมล์ (mi)';
                 uBtn3.classList.add('hidden');
@@ -2063,7 +2472,6 @@
                 document.getElementById('footer-sec-unit').textContent = appState.altUnit === 'm' ? 'm' : 'ft';
             }
 
-            // อัปเดตพิกัดและทิศทาง
             if (appState.latitude !== null && appState.longitude !== null) {
                 document.getElementById('coords-display').textContent = `${appState.latitude.toFixed(4)}, ${appState.longitude.toFixed(4)}`;
             } else if (appState.lastValidLat !== null && appState.lastValidLon !== null) {
@@ -2081,7 +2489,6 @@
                 document.getElementById('heading-display').textContent = 'ทิศทาง: --°';
             }
 
-            // อัปเดตหน้าจอลิฟต์ถ้าเปิดอยู่
             if (appState.isElevatorOpen) {
                 renderElevatorOverlay();
             }
@@ -2240,6 +2647,10 @@
         function openSettingsModal() {
             document.getElementById('input-yellow-threshold').value = Math.round(appState.yellowThresholdKmh);
             document.getElementById('input-red-threshold').value = Math.round(appState.redThresholdKmh);
+            document.getElementById('input-fine-scale').value = appState.fontFineScale.toFixed(2);
+            document.getElementById('input-fine-spacing').value = appState.fontFineSpacing.toFixed(2);
+            updateFineTuneLabels();
+            renderSettingsFontGrid();
             previewSettings();
             document.getElementById('settings-modal').classList.remove('hidden');
         }
@@ -2277,7 +2688,7 @@
             saveStateToStorage();
             renderAll();
             closeSettingsModal();
-            showToast(`บันทึกเกณฑ์สีแล้ว (เหลือง ≥ ${appState.yellowThresholdKmh.toFixed(1)}, แดง ≥ ${appState.redThresholdKmh.toFixed(1)} km/h)`);
+            showToast(`บันทึกการตั้งค่าแล้ว (ฟอนต์: ${DIGITAL_FONTS[appState.digitalFontId].label})`);
         }
 
         // =========================================================================
