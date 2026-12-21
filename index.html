@@ -606,9 +606,13 @@
                 <svg class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" viewBox="0 0 64 64">
                     <polygon id="elev-arrow-down" points="32,56 8,10 56,10" class="elevator-arrow-off" />
                 </svg>
+                <div id="speed-value" class="font-digital glow-green text-[4.5rem] sm:text-[6.5rem] md:text-[6.5rem] leading-none transition-colors duration-200">
+                        0.0
+                </div>
             </div>
+            
         </div>
-
+        
         <!-- แถบปุ่มด้านล่างสไตล์เดียวกับภาพตัวอย่าง -->
         <div class="flex items-center justify-center gap-3 pb-2 z-10">
             <div class="px-5 py-2 rounded-xl border border-emerald-500/40 bg-zinc-950 text-emerald-400 text-xs sm:text-sm font-semibold min-w-[140px] text-center" id="elev-bottom-info">
@@ -1812,6 +1816,7 @@
             const zone = isRed ? 'red' : (isYellow ? 'yellow' : 'green');
 
             const mainDigitalEl = document.getElementById('main-digital-value');
+            const speedMini = document.getElementById('speed-value');
             const digitalView = document.getElementById('digital-view');
             const analogView = document.getElementById('analog-view');
             const styleSwitcher = document.getElementById('gauge-style-switcher');
@@ -1838,7 +1843,7 @@
 
             mainDigitalEl.classList.remove('glow-green', 'glow-yellow', 'glow-red', 'glow-cyan', 'glow-purple', 'speed-danger-pulse');
             gaugeCardEl.classList.remove('border-amber-500/50', 'border-rose-500/70', 'border-purple-500/40', 'border-slate-800');
-
+            speedMini.classList.remove('glow-green', 'glow-yellow', 'glow-red');
             if (appState.mode === 'speed') {
                 subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ความเร็วปัจจุบัน (${vSpec.name})`;
                 document.getElementById('redline-status-badge').textContent = `Redline: ${getRedlineInUnit(appState.speedUnit).toFixed(1)} ${speedUnitLabel}`;
@@ -1872,6 +1877,7 @@
                 uBtn3.className = appState.speedUnit === 'ms' ? activeUnitBtnCls : inactiveUnitBtnCls;
 
                 mainDigitalEl.textContent = formattedSpeed;
+                speedMini.textContent = `${formattedSpeed} ${speedUnitLabel}`;
                 const analogReadout = document.getElementById('analog-digital-readout');
                 const analogUnit = document.getElementById('analog-unit-readout');
                 analogReadout.textContent = formattedSpeed;
@@ -1881,6 +1887,7 @@
                 if (zone === 'green') {
                     hexColor = '#00ff66';
                     mainDigitalEl.classList.add('glow-green');
+                    speedMini.classList.add('glow-green');
                     analogReadout.setAttribute('fill', '#00ff66');
                     topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#00ff66] shadow-[0_0_15px_#00ff66] transition-all duration-300';
                     progressBarEl.className = 'h-full rounded-full bg-[#00ff66] shadow-[0_0_10px_#00ff66] transition-all duration-200';
@@ -1890,6 +1897,7 @@
                 } else if (zone === 'yellow') {
                     hexColor = '#ffcc00';
                     mainDigitalEl.classList.add('glow-yellow');
+                    speedMini.classList.add('glow-yellow');
                     analogReadout.setAttribute('fill', '#ffcc00');
                     topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#ffcc00] shadow-[0_0_15px_#ffcc00] transition-all duration-300';
                     progressBarEl.className = 'h-full rounded-full bg-[#ffcc00] shadow-[0_0_10px_#ffcc00] transition-all duration-200';
@@ -1899,6 +1907,7 @@
                 } else {
                     hexColor = '#ff3333';
                     mainDigitalEl.classList.add('glow-red', 'speed-danger-pulse');
+                    speedMini.classList.add('glow-red');
                     analogReadout.setAttribute('fill', '#ff3333');
                     topBarEl.className = 'absolute top-0 left-0 right-0 h-1.5 bg-[#ff3333] shadow-[0_0_20px_#ff3333] transition-all duration-300';
                     progressBarEl.className = 'h-full rounded-full bg-[#ff3333] shadow-[0_0_12px_#ff3333] transition-all duration-200';
@@ -1936,7 +1945,16 @@
                 digitalView.classList.remove('hidden');
                 btnElevator.classList.remove('hidden');
                 btnElevatorText.textContent = 'เปิดโหมดจำลองลิฟต์เต็มจอ (4 หลัก)';
-
+                speedMini.textContent = `${formattedSpeed} ${speedUnitLabel}`;;
+                if (zone === 'green') {
+                    speedMini.classList.add('glow-green');
+                }
+                if (zone === 'yellow') {
+                    speedMini.classList.add('glow-yellow');
+                }
+                if (zone === 'red') {
+                    speedMini.classList.add('glow-red');
+                }
                 const altFloor = computeAltitudeFloorString(appState.rawAltitudeM).trim().toUpperCase();
                 subPillLabel.textContent = 'FLOOR';
                 subPillValue.textContent = altFloor;
@@ -1990,7 +2008,16 @@
                 digitalView.classList.remove('hidden');
                 btnElevator.classList.remove('hidden');
                 btnElevatorText.textContent = 'เปิดโหมดจำลองลิฟต์เต็มจอ (6 หลัก)';
-
+                speedMini.textContent = `${formattedSpeed} ${speedUnitLabel}`;;
+                if (zone === 'green') {
+                    speedMini.classList.add('glow-green');
+                }
+                if (zone === 'yellow') {
+                    speedMini.classList.add('glow-yellow');
+                }
+                if (zone === 'red') {
+                    speedMini.classList.add('glow-red');
+                }
                 uBtn1.textContent = 'กิโลเมตร (km)';
                 uBtn2.textContent = 'ไมล์ (mi)';
                 uBtn3.classList.add('hidden');
