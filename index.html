@@ -1448,13 +1448,13 @@
         // 8. โหมดจำลองลิฟต์เต็มจอ (ฟอนต์ alarm clock: ระยะทาง 6 หลัก / ความสูง 4 หลัก)
         // =========================================================================
         function computeDistanceFloorString(nsMeters) {
-            if (nsMeters === null || isNaN(nsMeters)) return '     0';
-            if (nsMeters >= 0) {
+            if (nsMeters === null || isNaN(nsMeters)) return '     G';
+            if (nsMeters >= 100) {
                 const floor = Math.floor(nsMeters / 100);
                 return String(Math.min(999999, floor)).padStart(6, ' ');
             } else {
                 const absFloor = Math.floor(Math.abs(nsMeters) / 100);
-                if (absFloor === 0) return '     0';
+                if (absFloor === 0) return '     G';
                 const numStr = String(Math.min(99999, absFloor));
                 return ('B' + numStr).padStart(6, ' ');
             }
@@ -1463,7 +1463,8 @@
         function computeAltitudeFloorString(altM) {
             const val = isNaN(altM) ? 0 : altM;
             if (val >= 0) {
-                const floor = Math.floor(val / 3) + 1;
+                const floor = Math.floor(val / 3);
+                if (floor === 0) return '   G';
                 return String(Math.min(9999, floor)).padStart(4, ' ');
             } else {
                 const depth = Math.ceil(Math.abs(val) / 3);
@@ -1511,7 +1512,7 @@
                 direction = appState.altDirection;
 
                 if (titleEl) titleEl.textContent = 'ลิฟต์ระดับความสูง 4 หลัก';
-                if (subEl) subEl.textContent = 'ทุกๆ 3 ม. = 1 ชั้น (0 ม. = ชั้น 1 / ต่ำกว่า 0 ม. = B)';
+                if (subEl) subEl.textContent = 'ทุกๆ 3 ม. = 1 ชั้น (0 ม. = ชั้น G / ต่ำกว่า 0 ม. = B)';
                 const altVal = appState.altUnit === 'ft'
                     ? `${Math.round(appState.rawAltitudeM * 3.2808399)} ft`
                     : `${Math.round(appState.rawAltitudeM)} m`;
