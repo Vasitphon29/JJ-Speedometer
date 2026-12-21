@@ -189,7 +189,6 @@
             align-items: center;
             justify-content: center;
             color: #ff2e2e;
-  
         }
 
         .elevator-arrow-up-on {
@@ -1099,10 +1098,11 @@
             prevAltitudeM: null,
             altDirection: 'none',     // 'up' | 'down' | 'none'
 
-            // ระยะห่างเหนือ/ใต้ (สำหรับโหมดลิฟต์ 6 หลัก)
+            // ระยะห่างเหนือ/ใต้ และระยะห่างก่อนหน้า (สำหรับโหมดลิฟต์ 6 หลัก)
             demoNsOffsetM: 0,
             prevNsOffsetM: null,
-            nsDirection: 'none',      // 'up' (North) | 'down' (South) | 'none'
+            prevDistM: null,          // ค่าระยะห่างก่อนหน้า (เมตร) เพื่อเปรียบเทียบทิศทางลูกศร
+            nsDirection: 'none',      // 'up' | 'down' | 'none'
 
             accuracyM: null,
             heading: null,
@@ -1422,6 +1422,33 @@
             return R * c;
         }
 
+        /**
+         * ฟังก์ชันคำนวณทิศทางลูกศรขึ้น/ลง ตามเงื่อนไขใหม่:
+         * - เมื่ออยู่สูงกว่า Latitude ที่ตั้ง (nsOffset >= 0):
+         *     ระยะห่างเพิ่มขึ้น -> 'up' (ลูกศรขึ้น)
+         *     ระยะห่างลดลง     -> 'down' (ลูกศรลง)
+         * - เมื่ออยู่ต่ำกว่า Latitude ที่ตั้ง (nsOffset < 0):
+         *     ระยะห่างลดลง     -> 'up' (ลูกศรขึ้น)
+         *     ระยะห่างเพิ่มขึ้น -> 'down' (ลูกศรลง)
+         */
+        function computeNsArrowDirection(nsOffsetM, curDistM, prevDistM, minDeltaM = 0) {
+            if (prevDistM === null || curDistM === null || nsOffsetM === null) {
+                return appState.nsDirection;
+            }
+            const distDelta = curDistM - prevDistM;
+            if (Math.abs(distDelta) <= minDeltaM) {
+                return appState.nsDirection;
+            }
+            const isDistIncreasing = distDelta > 0;
+            if (nsOffsetM >= 0) {
+                // อยู่สูงกว่าหรือเท่ากับ Latitude ที่ตั้ง (ทิศเหนือ)
+                return isDistIncreasing ? 'up' : 'down';
+            } else {
+                // อยู่ต่ำกว่า Latitude ที่ตั้ง (ทิศใต้)
+                return isDistIncreasing ? 'down' : 'up';
+            }
+        }
+
         // =========================================================================
         // 4. การเริ่มต้นระบบและจัดการการสลับแอป (Lifecycle)
         // =========================================================================
@@ -1673,13 +1700,14 @@
                     }
                 }
 
+                // คำนวณทิศทางลูกศรขึ้น/ลงจากระยะห่างปัจจุบัน (curDistM) เทียบกับก่อนหน้า (prevDistM)
+                // ร่วมกับตำแหน่งเทียบกับ Latitude ที่ตั้ง (nsOffset)
                 const curNs = getNorthSouthOffsetMeters();
-                if (curNs !== null) {
-                    if (appState.prevNsOffsetM !== null) {
-                        if (curNs > appState.prevNsOffsetM + 1.0) appState.nsDirection = 'up';
-                        else if (curNs < appState.prevNsOffsetM - 1.0) appState.nsDirection = 'down';
-                    }
+                const curDistM = getDistanceToTargetMeters();
+                if (curNs !== null && curDistM !== null) {
+                    appState.nsDirection = computeNsArrowDirection(curNs, curDistM, appState.prevDistM, 1.0);
                     appState.prevNsOffsetM = curNs;
+                    appState.prevDistM = curDistM;
                 }
 
                 saveStateToStorage();
@@ -1802,6 +1830,8 @@
         function selectLocation(idx) {
             appState.selectedLocationIndex = idx;
             appState.prevNsOffsetM = null;
+            appState.prevDistM = null;
+            appState.nsDirection = 'none';
             saveStateToStorage();
             renderLocationButtons();
             renderAll();
@@ -1861,6 +1891,9 @@
                     lon: lonVal !== '' ? parseFloat(lonVal) : ''
                 };
             }
+            appState.prevNsOffsetM = null;
+            appState.prevDistM = null;
+            appState.nsDirection = 'none';
             saveStateToStorage();
             renderLocationButtons();
             renderAll();
@@ -1958,7 +1991,7 @@
                 `;
             }
             digitsGrid.innerHTML = html;
-            const isMovingFast = (appState.rawSpeedMs * 3.6) > 2.0; // เช็กความเร็วเกิน 3.6 km/h (หรือ > 1.0 m/s)
+            const isMovingFast = (appState.rawSpeedMs * 3.6) > 3.6; // เช็กความเร็วเกิน 3.6 km/h (หรือ > 1.0 m/s)
 
             arrowUp.setAttribute('class', (isMovingFast && direction === 'up') ? 'elevator-arrow-up-on' : 'elevator-arrow-off');
             arrowDown.setAttribute('class', (isMovingFast && direction === 'down') ? 'elevator-arrow-down-on' : 'elevator-arrow-off');
@@ -2502,6 +2535,8 @@
                 panel.classList.remove('hidden');
                 btn.classList.add('bg-emerald-500/20', 'border-emerald-500/50', 'text-emerald-300');
                 updateGPSStatusUI('demo', 'กำลังใช้งานโหมดจำลอง (Demo Mode)', 'เลื่อนปรับความเร็ว ความสูง และระยะเหนือ/ใต้ได้ทันที');
+                appState.prevDistM = null;
+                appState.nsDirection = 'none';
                 handleDemoSlider();
 
                 if (appState.demoTimerId === null) {
@@ -2524,6 +2559,9 @@
                 appState.rawSpeedMs = 0;
                 appState.rawAltitudeM = 0;
                 appState.demoNsOffsetM = 0;
+                appState.prevDistM = null;
+                appState.prevNsOffsetM = null;
+                appState.nsDirection = 'none';
 
                 if (appState.gpsConnected) {
                     updateGPSStatusUI('connected', 'เชื่อมต่อสัญญาณ GPS แล้ว', `แม่นยำ ±${appState.accuracyM || 0} ม.`);
@@ -2548,8 +2586,12 @@
             else if (simAlt < appState.rawAltitudeM) appState.altDirection = 'down';
             appState.rawAltitudeM = simAlt;
 
-            if (simNs > appState.demoNsOffsetM) appState.nsDirection = 'up';
-            else if (simNs < appState.demoNsOffsetM) appState.nsDirection = 'down';
+            // คำนวณทิศทางลูกศรขึ้น/ลงจากระยะห่างปัจจุบัน (curDistM) เทียบกับก่อนหน้า (prevDistM)
+            // ร่วมกับเครื่องหมายของ simNs (สูงกว่าหรือต่ำกว่า Latitude ที่ตั้ง)
+            const curDistM = Math.abs(simNs);
+            appState.nsDirection = computeNsArrowDirection(simNs, curDistM, appState.prevDistM, 0);
+            appState.prevDistM = curDistM;
+            appState.prevNsOffsetM = simNs;
             appState.demoNsOffsetM = simNs;
 
             document.getElementById('demo-speed-label').textContent = `${simKmh.toFixed(1)} km/h`;
