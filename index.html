@@ -1924,7 +1924,9 @@
             } else {
                 const absFloor = Math.floor(Math.abs(signedDistMeters) / 100);
                 if (absFloor === 0) return '     G';
-                const numStr = String(Math.min(99999, absFloor));
+                if (absFloor === 1) return '    LG';
+                if (absFloor === 2) return '    LL';
+                const numStr = String(Math.min(99999, absFloor) - 2);
                 return ('B' + numStr).padStart(6, ' ');
             }
         }
