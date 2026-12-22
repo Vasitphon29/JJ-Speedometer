@@ -846,7 +846,7 @@
                 letterSpacing: '0.02em',
                 lineHeight: '0.92',
                 scale: 1.10,
-                elevScale6: 1.40,
+                elevScale6: 1.35,
                 elevScale4: 1.45,
                 elevGap: 'clamp(0.05rem, 0.05vw, 0.05rem)',
                 analogFontSize: 46,
@@ -864,7 +864,7 @@
                 lineHeight: '1.06',
                 scale: 0.78,
                 elevScale6: 0.95,
-                elevScale4: 0.82,
+                elevScale4: 1.05,
                 elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
                 analogFontSize: 34,
                 analogTripSize: 21,
@@ -881,7 +881,7 @@
                 lineHeight: '1.06',
                 scale: 0.78,
                 elevScale6: 0.95,
-                elevScale4: 0.85,
+                elevScale4: 1.05,
                 elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
                 analogFontSize: 33,
                 analogTripSize: 21,
@@ -898,7 +898,7 @@
                 lineHeight: '1.06',
                 scale: 0.79,
                 elevScale6: 0.95,
-                elevScale4: 0.83,
+                elevScale4: 1.05,
                 elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
                 analogFontSize: 34,
                 analogTripSize: 21,
@@ -915,7 +915,7 @@
                 lineHeight: '1.06',
                 scale: 0.79,
                 elevScale6: 0.95,
-                elevScale4: 0.95,
+                elevScale4: 1.05,
                 elevGap: 'clamp(0.25rem, 0.7vw, 0.65rem)',
                 analogFontSize: 33,
                 analogTripSize: 21,
@@ -931,8 +931,8 @@
                 letterSpacing: '0.01em',
                 lineHeight: '0.94',
                 scale: 1.24,
-                elevScale6: 1.45,
-                elevScale4: 1.40,
+                elevScale6: 1.40,
+                elevScale4: 1.55,
                 elevGap: 'clamp(0.1rem, 0.35vw, 0.35rem)',
                 analogFontSize: 48,
                 analogTripSize: 29,
@@ -1967,7 +1967,7 @@
                 direction = appState.nsDirection;
 
                 const target = getSelectedLocation();
-                if (titleEl) titleEl.textContent = `ลิฟต์ระยะห่าง 6 หลัก • ${target.name}`;
+                if (titleEl) titleEl.textContent = ``;
                 if (subEl) subEl.textContent = '';
 
                 if (distM !== null) {
@@ -1983,7 +1983,7 @@
                 floorStr = computeAltitudeFloorString(appState.rawAltitudeM);
                 direction = appState.altDirection;
 
-                if (titleEl) titleEl.textContent = 'ลิฟต์ระดับความสูง 4 หลัก';
+                if (titleEl) titleEl.textContent = '';
                 if (subEl) subEl.textContent = ' ';
                 const altVal = appState.altUnit === 'ft'
                     ? `${Math.round(appState.rawAltitudeM * 3.2808399)} ft`
