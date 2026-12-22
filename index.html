@@ -648,14 +648,10 @@
                 </div>
                 <div class="min-w-0">
                     <div id="elev-title" class="text-xs sm:text-sm font-bold text-white truncate">โหมดจำลองลิฟต์</div>
-                    <div id="elev-subtitle" class="text-[10px] sm:text-xs text-zinc-400 truncate">ระยะเส้นตรงบนทรงกลม 100 ม. = 1 ชั้น (เหนือ = เลขปกติ / ใต้ = B)</div>
+                    <div id="elev-subtitle" class="text-[10px] sm:text-xs text-zinc-400 truncate"></div>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button id="elev-btn-wakelock" onclick="toggleWakeLock()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-zinc-300 text-xs font-semibold transition">
-                    เปิดจอค้าง
-                </button>
-            </div>
+            
         </div>
 
         <!-- พื้นที่แสดงผลตัวเลขแบบพอดีจอแนวนอนไม่ล้นไม่เพี้ยน -->
@@ -684,7 +680,12 @@
             <button onclick="closeElevatorModal()" class="px-5 py-2 rounded-xl border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-zinc-200 text-xs sm:text-sm font-semibold transition">
                 ปิดหน้าจอ เลขชั้น
             </button>
+            <button id="elev-btn-wakelock" onclick="toggleWakeLock()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-950 hover:bg-zinc-900 text-zinc-300 text-xs font-semibold transition">
+            เปิดจอค้าง
+            </button>
+
         </div>
+        
     </div>
 
     <!-- Modal 3: จัดการสถานที่เป้าหมาย (สูงสุด 6 ที่) -->
@@ -1914,7 +1915,7 @@
 
         // =========================================================================
         // 8. โหมดจำลองลิฟต์เต็มจอ (รองรับทุกฟอนต์: ระยะทาง 6 หลัก / ความสูง 4 หลัก)
-        //    แปลงระยะเส้นตรงบนทรงกลม (Haversine) 100 ม. = 1 ชั้น (เหนือ = ปกติ / ใต้ = B)
+        //    แปลงระยะเส้นตรงบนทรงกลม (Haversine) 100 ม. = 1 ชั้น (เหนือ = ปกติ / ใต้ = U)
         // =========================================================================
         function computeDistanceFloorString(signedDistMeters) {
             if (signedDistMeters === null || isNaN(signedDistMeters)) return '     G';
@@ -1927,7 +1928,7 @@
                 if (absFloor === 1) return '    LG';
                 if (absFloor === 2) return '    LL';
                 const numStr = String(Math.min(99999, absFloor) - 2);
-                return ('B' + numStr).padStart(6, ' ');
+                return ('U' + numStr).padStart(6, ' ');
             }
         }
 
@@ -1940,7 +1941,7 @@
             } else {
                 const depth = Math.ceil(Math.abs(val) / 3);
                 const numStr = String(Math.min(999, depth));
-                return ('B' + numStr).padStart(4, ' ');
+                return ('U' + numStr).padStart(4, ' ');
             }
         }
 
@@ -1967,7 +1968,7 @@
 
                 const target = getSelectedLocation();
                 if (titleEl) titleEl.textContent = `ลิฟต์ระยะห่าง 6 หลัก • ${target.name}`;
-                if (subEl) subEl.textContent = 'ระยะเส้นตรงบนทรงกลม 100 ม. = 1 ชั้น (เหนือ = เลขปกติ / ใต้ = B)';
+                if (subEl) subEl.textContent = '';
 
                 if (distM !== null) {
                     const distVal = appState.distUnit === 'mi'
