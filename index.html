@@ -1918,15 +1918,15 @@
         //    แปลงระยะเส้นตรงบนทรงกลม (Haversine) 100 ม. = 1 ชั้น (เหนือ = ปกติ / ใต้ = U)
         // =========================================================================
         function computeDistanceFloorString(signedDistMeters) {
-            if (signedDistMeters === null || isNaN(signedDistMeters)) return '    G';
+            if (signedDistMeters === null || isNaN(signedDistMeters)) return '     G';
             if (signedDistMeters >= 100) {
                 const floor = Math.floor(signedDistMeters / 100);
                 return String(Math.min(999999, floor)).padStart(6, ' ');
             } else {
                 const absFloor = Math.floor(Math.abs(signedDistMeters) / 100);
-                if (absFloor === 0) return '    G';
-                if (absFloor === 1) return '    L';
-                if (absFloor === 2) return '   LL';
+                if (absFloor === 0) return '     G';
+                if (absFloor === 1) return '     L';
+                if (absFloor === 2) return '    LL';
                 const numStr = String(Math.min(99999, absFloor) - 2);
                 return ('U' + numStr).padStart(6, ' ');
             }
