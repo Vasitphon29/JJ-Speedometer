@@ -1920,10 +1920,10 @@
         function computeDistanceFloorString(signedDistMeters) {
             if (signedDistMeters === null || isNaN(signedDistMeters)) return '    G';
             if (signedDistMeters >= 100) {
-                const floor = Math.floor(signedDistMeters / 100);
+                const floor = Math.floor(signedDistMeters / 160.934);
                 return String(Math.min(99999, floor)).padStart(5, ' ');
             } else {
-                const absFloor = Math.floor(Math.abs(signedDistMeters) / 100);
+                const absFloor = Math.floor(Math.abs(signedDistMeters) / 160.934);
                 if (absFloor === 0) return '    G';
                 if (absFloor === 1) return '    L';
                 if (absFloor === 2) return '   LL';
