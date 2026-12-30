@@ -1925,7 +1925,7 @@
             } else {
                 const absFloor = Math.floor(Math.abs(signedDistMeters) / 100);
                 if (absFloor === 0) return '    G';
-                if (absFloor === 1) return '   LG';
+                if (absFloor === 1) return '    L';
                 if (absFloor === 2) return '   LL';
                 const numStr = String(Math.min(9999, absFloor) - 2);
                 return ('U' + numStr).padStart(5, ' ');
@@ -1956,11 +1956,11 @@
             const bottomInfoEl = document.getElementById('elev-bottom-info');
 
             let floorStr = '';
-            let digitCount = 6;
+            let digitCount = 5;
             let direction = 'none';
 
             if (appState.elevatorMode === 'distance') {
-                digitCount = 6;
+                digitCount = 5;
                 const nsM = getNorthSouthOffsetMeters();
                 const distM = getDistanceToTargetMeters();
                 floorStr = computeDistanceFloorString(nsM);
@@ -1991,8 +1991,8 @@
                 bottomInfoEl.textContent = `ความสูง ${altVal}`;
             }
 
-            digitsGrid.className = digitCount === 6 ? 'elevator-display-6' : 'elevator-display-4';
-            const slotSizeCls = digitCount === 6 ? 'elevator-slot-6' : 'elevator-slot-4';
+            digitsGrid.className = digitCount === 5 ? 'elevator-display-6' : 'elevator-display-4';
+            const slotSizeCls = digitCount === 5 ? 'elevator-slot-6' : 'elevator-slot-4';
 
             let html = '';
             for (let i = 0; i < digitCount; i++) {
@@ -2006,7 +2006,7 @@
                 `;
             }
             digitsGrid.innerHTML = html;
-            const isMovingFast = (appState.rawSpeedMs * 3.6) > 3.6; // เช็กความเร็วเกิน 3.6 km/h (หรือ > 1.0 m/s)
+            const isMovingFast = (appState.rawSpeedMs * 3.6) > 1.0; // เช็กความเร็วเกิน 3.6 km/h (หรือ > 1.0 m/s)
 
             arrowUp.setAttribute('class', (isMovingFast && direction === 'up') ? 'elevator-arrow-up-on' : 'elevator-arrow-off');
             arrowDown.setAttribute('class', (isMovingFast && direction === 'down') ? 'elevator-arrow-down-on' : 'elevator-arrow-off');
