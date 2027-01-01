@@ -101,25 +101,11 @@
         }
 
         /* สีเรืองแสงคมชัดสำหรับหน้าปัดดิจิทัล */
-        .glow-green {
-            color: #00ff66;
-        }
-
-        .glow-yellow {
-            color: #ffcc00;
-        }
-
-        .glow-red {
-            color: #ff3333;
-        }
-
-        .glow-cyan {
-            color: #00e5ff;
-        }
-
-        .glow-purple {
-            color: #c084fc;
-        }
+        .glow-green { color: #00ff66; }
+        .glow-yellow { color: #ffcc00; }
+        .glow-red { color: #ff3333; }
+        .glow-cyan { color: #00e5ff; }
+        .glow-purple { color: #c084fc; }
 
         .speed-unit {
             font-family: 'Sarabun', sans-serif;
@@ -173,17 +159,17 @@
         }
 
         .elevator-slot-6 {
-            font-size: calc(clamp(3.2rem, 18vw, 42vh) * var(--elev-scale-6) * var(--digital-fine-scale));
+            font-size: calc(clamp(3.6rem, 24vw, 56vh) * var(--elev-scale-6) * var(--digital-fine-scale));
         }
 
         .elevator-slot-4 {
-            font-size: calc(clamp(5.2rem, 10vw, 40vh) * var(--elev-scale-4) * var(--digital-fine-scale));
+            font-size: calc(clamp(5.2rem, 34vw, 58vh) * var(--elev-scale-4) * var(--digital-fine-scale));
         }
 
         .elevator-ghost {
             position: relative;
             z-index: 1;
-            color: rgba(255, 255, 255, 0.253);
+            color: rgba(255, 255, 255, 0.04);
             text-shadow: none;
             pointer-events: none;
         }
@@ -197,28 +183,6 @@
             justify-content: center;
             color: #ff2e2e;
             pointer-events: none;
-        }
-
-        .elevator-slot-6 {
-            font-size: calc(clamp(3.6rem, 24vw, 56vh) * var(--elev-scale-6) * var(--digital-fine-scale));
-        }
-
-        .elevator-slot-4 {
-            font-size: calc(clamp(5.2rem, 34vw, 58vh) * var(--elev-scale-4) * var(--digital-fine-scale));
-        }
-
-        .elevator-ghost {
-            color: rgba(255, 255, 255, 0.04);
-            text-shadow: none;
-        }
-
-        .elevator-active {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ff2e2e;
         }
 
         .elevator-arrow-up-on {
@@ -233,68 +197,6 @@
 
         .elevator-arrow-off {
             fill: #161616;
-        }
-
-        /* =====================================================================
-           CSS Class แยกเฉพาะสำหรับโหมดวัดความเร็ว 4 หลักรวมทศนิยม 1 ตำแหน่ง (888.8)
-           ภายในโหมดจำลองลิฟต์เต็มจอ (ในโหมดวัดระยะห่าง GPS)
-           ===================================================================== */
-        .elevator-speed-display {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr 0.35fr 1fr;
-            width: 100%;
-            max-width: min(92vw, 760px);
-            gap: calc(var(--elev-gap) * 0.85);
-            padding: 0 clamp(0.25rem, 1vw, 0.75rem);
-            align-items: center;
-            justify-items: center;
-        }
-
-        .elevator-speed-slot,
-        .elevator-speed-dot-slot {
-            position: relative;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: var(--digital-font);
-            font-weight: var(--digital-font-weight);
-            font-style: var(--digital-font-style);
-            line-height: var(--digital-font-height, 1.0);
-            letter-spacing: 0;
-            font-size: calc(clamp(3.2rem, 27vw, 45vh) * var(--elev-scale-4) * var(--digital-fine-scale));
-            user-select: none;
-        }
-
-        .elevator-speed-ghost {
-            position: relative;
-            z-index: 1;
-            color: rgba(255, 255, 255, 0.12);
-            text-shadow: none;
-            pointer-events: none;
-        }
-
-        .elevator-speed-active {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
-
-        .elevator-speed-ghost {
-            color: rgba(255, 255, 255, 0.08);
-            text-shadow: none;
-        }
-
-        .elevator-speed-active {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
     </style>
 </head>
@@ -688,7 +590,7 @@
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">TRIP</span>
                 </div>
                 <div class="mt-1.5 flex items-baseline gap-1.5">
-                    <span id="footer-trip-value" class="font-digital text-xl sm:text-2xl text-amber-300">0.00</span>
+                    <span id="footer-trip-value" class="font-digital text-xl sm:text-2xl text-sky-300">0.00</span>
                     <span id="footer-trip-unit" class="text-xs text-slate-400">km</span>
                 </div>
             </div>
@@ -729,7 +631,7 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- Fullscreen Elevator Simulation Overlay (6 หลักระยะทาง / 4 หลักความสูง) -->
+    <!-- Fullscreen Elevator Simulation Overlay (3 ตัวเลือกสำหรับระยะห่าง / 4 หลักสำหรับความสูง) -->
     <!-- ========================================================================= -->
     <div id="elevator-fullscreen-modal" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between p-2 sm:p-4 select-none overflow-hidden">
         <!-- แถบข้อมูลและเครื่องมือด้านบนแบบ Minimal -->
@@ -762,16 +664,16 @@
                 </div>
             </div>
 
-            <!-- ตัวเลือกแสดงค่าในจอลิฟต์ (แสดงเฉพาะโหมดวัดระยะห่าง GPS) -->
+            <!-- ตัวเลือกแสดงค่าในจอลิฟต์ 3 ตัวเลือก (แสดงเฉพาะโหมดวัดระยะห่าง GPS) -->
             <div id="elev-display-options" class="hidden flex flex-wrap items-center justify-center gap-2 z-10 mt-1">
                 <button id="elev-opt-floor" onclick="setElevDisplayOption('floor')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-rose-500/60 bg-rose-500/20 text-rose-200 active:scale-95">
-                    1. จอชั้น (6 หลัก)
+                    1. จอชั้นลิฟต์ (6 หลัก)
                 </button>
                 <button id="elev-opt-distance" onclick="setElevDisplayOption('distance')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white active:scale-95">
-                    2. ค่าระยะห่าง (5 หลัก รวมทศนิยม 1 ตำแหน่ง)
+                    2. ค่าระยะห่าง
                 </button>
-                <button id="elev-opt-speed" onclick="setElevDisplayOption('speed')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white active:scale-95" style="display:none">
-                    3. โหมดวัดความเร็ว (4 หลัก)
+                <button id="elev-opt-trip" onclick="setElevDisplayOption('trip')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white active:scale-95">
+                    3. ระยะทางสะสม (TRIP)
                 </button>
             </div>
         </div>
@@ -1187,7 +1089,7 @@
             distUnit: 'km',           // 'km' | 'mi'
 
             // ตัวเลือกแสดงค่าในโหมดจำลองลิฟต์เต็มจอ (เฉพาะโหมดวัดระยะห่าง GPS)
-            elevDisplayOption: 'floor', // 'floor' | 'distance' | 'speed'
+            elevDisplayOption: 'floor', // 'floor' | 'distance' | 'trip'
 
             // ฟอนต์ดิจิทัลและการปรับละเอียด (Fine-Tune)
             digitalFontId: 'alarm_clock',
@@ -1451,7 +1353,7 @@
                 if (['kmh', 'mph', 'ms'].includes(saved.speedUnit)) appState.speedUnit = saved.speedUnit;
                 if (['m', 'ft'].includes(saved.altUnit)) appState.altUnit = saved.altUnit;
                 if (['km', 'mi'].includes(saved.distUnit)) appState.distUnit = saved.distUnit;
-                if (['floor', 'distance', 'speed'].includes(saved.elevDisplayOption)) {
+                if (['floor', 'distance', 'trip'].includes(saved.elevDisplayOption)) {
                     appState.elevDisplayOption = saved.elevDisplayOption;
                 }
 
@@ -2037,8 +1939,19 @@
             return clamped.toFixed(1).padStart(6, ' ');
         }
 
+        // 3. ค่าระยะทางสะสม (TRIP) รูปแบบ 6 ช่องรวมจุดทศนิยม 2 ตำแหน่ง (เช่น "  0.00", " 12.34", "999.99")
+        function computeTripValueString(tripMeters) {
+            if (tripMeters === null || isNaN(tripMeters)) return '  0.00';
+            const isMiles = appState.distUnit === 'mi';
+            const val = isMiles
+                ? tripMeters * 0.000621371192
+                : tripMeters / 1000;
+            const clamped = Math.min(9999.9, Math.max(0, val));
+            return clamped.toFixed(1).padStart(6, ' ');
+        }
+
         function setElevDisplayOption(option) {
-            if (!['floor', 'distance', 'speed'].includes(option)) return;
+            if (!['floor', 'distance', 'trip'].includes(option)) return;
             appState.elevDisplayOption = option;
             saveStateToStorage();
             renderElevatorOverlay();
@@ -2055,33 +1968,26 @@
                 return;
             }
 
-            const opts = [
-                { id: 'elev-opt-floor', key: 'floor' },
-                { id: 'elev-opt-distance', key: 'distance' },
-                { id: 'elev-opt-speed', key: 'speed' }
-            ];
+            const inactiveCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white active:scale-95';
+            const btnFloor = document.getElementById('elev-opt-floor');
+            const btnDist = document.getElementById('elev-opt-distance');
+            const btnTrip = document.getElementById('elev-opt-trip');
 
-            opts.forEach(({ id, key }) => {
-                const btn = document.getElementById(id);
-                if (!btn) return;
-                if (appState.elevDisplayOption === key) {
-                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-rose-500/60 bg-rose-500/20 text-rose-200 active:scale-95';
-                } else {
-                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white active:scale-95';
-                }
-            });
-        }
-
-        // 3. โหมดวัดความเร็ว 4 หลัก รวมตัวเลขทศนิยม 1 ตำแหน่ง (เช่น "100.0", "125.5", " 99.4", " 45.3", "  0.0")
-        //    คืนค่าเป็นสตริงยาว 5 อักขระเสมอ: [หลักร้อย][หลักสิบ][หลักหน่วย][.][ทศนิยม]
-        function computeSpeedValueString(speedMs) {
-            const unit = appState.speedUnit;
-            const val = unit === 'kmh' ? speedMs * 3.6
-                      : unit === 'mph' ? speedMs * 2.23693629
-                      : speedMs;
-            const clamped = Math.min(999.9, Math.max(0, val));
-            const fixedStr = clamped.toFixed(1); // เช่น "0.0", "45.3", "99.4", "100.0", "125.5"
-            return fixedStr.padStart(5, ' ');
+            if (btnFloor) {
+                btnFloor.className = appState.elevDisplayOption === 'floor'
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-rose-500/60 bg-rose-500/20 text-rose-200 active:scale-95'
+                    : inactiveCls;
+            }
+            if (btnDist) {
+                btnDist.className = appState.elevDisplayOption === 'distance'
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-purple-500/60 bg-purple-500/20 text-purple-200 active:scale-95'
+                    : inactiveCls;
+            }
+            if (btnTrip) {
+                btnTrip.className = appState.elevDisplayOption === 'trip'
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-amber-500/60 bg-amber-500/20 text-amber-200 active:scale-95'
+                    : inactiveCls;
+            }
         }
 
         function computeAltitudeFloorString(altM) {
@@ -2113,8 +2019,7 @@
             let digitCount = 6;
             let direction = 'none';
             let activeColor = '#ff2e2e';
-            let isSpeedDisplayMode = false;
-            let isDistanceDecimalMode = false;
+            let dotIndex = -1;
 
             if (appState.elevatorMode === 'distance') {
                 const nsM = getNorthSouthOffsetMeters();
@@ -2125,60 +2030,45 @@
                 if (subEl) subEl.textContent = '';
 
                 if (appState.elevDisplayOption === 'floor') {
-                    // 1. จอชั้น 6 หลัก (สีแดง #ff2e2e + ลูกศรขึ้น/ลง)
+                    // 1. จอชั้นลิฟต์ 6 หลัก (สีแดง #ff2e2e + ลูกศรขึ้น/ลง)
                     digitCount = 6;
                     floorStr = computeDistanceFloorString(nsM);
                     direction = appState.nsDirection;
                     activeColor = '#ff2e2e';
+                    dotIndex = -1;
                     if (distM !== null) {
                         const distVal = (appState.distUnit === 'mi'
                             ? distM * 0.000621371192
-                            : distM / 1000).toFixed(2);
-                        bottomInfoEl.textContent = `โหมด 1/2 จอชั้น • ห่าง ${distVal} ${distUnitLabel}`;
+                            : distM / 1000).toFixed(1);
+                        bottomInfoEl.textContent = `โหมด 1/3 จอชั้นลิฟต์ • ห่าง ${distVal} ${distUnitLabel}`;
                     } else {
-                        bottomInfoEl.textContent = 'โหมด 1/2 จอชั้น • รอสัญญาณ GPS';
+                        bottomInfoEl.textContent = 'โหมด 1/3 จอชั้นลิฟต์ • รอสัญญาณ GPS';
                     }
                 } else if (appState.elevDisplayOption === 'distance') {
                     // 2. ค่าระยะห่าง 6 หลักรวมทศนิยม 1 ตำแหน่ง (สีม่วง #c084fc + ลูกศรขึ้น/ลง)
                     digitCount = 6;
-                    isDistanceDecimalMode = true;
+                    dotIndex = 4;
                     floorStr = computeDistanceValueString(distM);
                     direction = appState.nsDirection;
                     activeColor = '#c084fc';
                     bottomInfoEl.textContent = distM !== null
-                        ? `โหมด 2/2 ระยะห่าง (${distUnitLabel})`
-                        : 'โหมด 2/2 ระยะห่าง • รอสัญญาณ GPS';
+                        ? `โหมด 2/3 ระยะห่าง (${distUnitLabel})`
+                        : 'โหมด 2/3 ระยะห่าง • รอสัญญาณ GPS';
                 } else {
-                    // 3. โหมดวัดความเร็ว 4 หลักรวมทศนิยม 1 ตำแหน่ง (เงา 888.8 แยก CSS Class เฉพาะ)
-                    isSpeedDisplayMode = true;
-                    floorStr = computeSpeedValueString(appState.rawSpeedMs);
+                    // 3. ระยะทางสะสม (TRIP) 6 หลักรวมทศนิยม 2 ตำแหน่ง ( สีเขียว #15e3b8 + ลูกศรไม่มี)
+                    digitCount = 6;
+                    dotIndex = 3;
+                    floorStr = computeTripValueString(appState.totalDistanceM);
                     direction = 'none';
-
-                    const speedKmh = appState.rawSpeedMs * 3.6;
-                    const speedMph = appState.rawSpeedMs * 2.23693629;
-                    const speedMsVal = appState.rawSpeedMs;
-                    const vSpec = VEHICLE_SPECS[appState.vehicleType];
-                    let isRed = false;
-                    let isYellow = false;
-
-                    if (!vSpec.hasRoadModes && !appState.isCustomThreshold) {
-                        const scaleObj = vSpec.scales[appState.speedUnit];
-                        const curVal = appState.speedUnit === 'kmh' ? speedKmh : (appState.speedUnit === 'mph' ? speedMph : speedMsVal);
-                        isRed = curVal > scaleObj.fixedRed;
-                        isYellow = curVal > scaleObj.fixedYellow;
-                    } else {
-                        isRed = speedKmh > appState.redThresholdKmh;
-                        isYellow = speedKmh > appState.yellowThresholdKmh;
-                    }
-
-                    activeColor = isRed ? '#ff3333' : (isYellow ? '#ffcc00' : '#00ff66');
-                    bottomInfoEl.textContent = `โหมด 3/3 ความเร็ว (${getSpeedUnitText(appState.speedUnit)})`;
+                    activeColor = '#15e3b8';
+                    bottomInfoEl.textContent = `โหมด 3/3 ระยะทางสะสม (TRIP • ${distUnitLabel})`;
                 }
             } else {
                 digitCount = 4;
                 floorStr = computeAltitudeFloorString(appState.rawAltitudeM);
                 direction = appState.altDirection;
                 activeColor = '#ff2e2e';
+                dotIndex = -1;
 
                 if (titleEl) titleEl.textContent = '';
                 if (subEl) subEl.textContent = '';
@@ -2188,42 +2078,22 @@
                 bottomInfoEl.textContent = `ความสูง ${altVal}`;
             }
 
-            if (isSpeedDisplayMode) {
-                // ใช้ CSS Class เฉพาะสำหรับตัวเลขความเร็ว 888.8
-                digitsGrid.className = 'elevator-speed-display';
-                const ghostChars = ['8', '8', '8', '.', '8'];
-                let html = '';
-                for (let i = 0; i < 5; i++) {
-                    const ch = floorStr[i] || ' ';
-                    const displayChar = ch === ' ' ? '' : ch;
-                    const isDotSlot = i === 3;
-                    const slotCls = isDotSlot ? 'elevator-speed-dot-slot' : 'elevator-speed-slot';
-                    html += `
-                        <div class="${slotCls}">
-                            <span class="elevator-speed-ghost" aria-hidden="true">${ghostChars[i]}</span>
-                            <span class="elevator-speed-active" style="color: ${activeColor};">${displayChar}</span>
-                        </div>
-                    `;
-                }
-                digitsGrid.innerHTML = html;
-            } else {
-                digitsGrid.className = digitCount === 6 ? 'elevator-display-6' : 'elevator-display-4';
-                const slotSizeCls = digitCount === 6 ? 'elevator-slot-6' : 'elevator-slot-4';
+            digitsGrid.className = digitCount === 6 ? 'elevator-display-6' : 'elevator-display-4';
+            const slotSizeCls = digitCount === 6 ? 'elevator-slot-6' : 'elevator-slot-4';
 
-                let html = '';
-                for (let i = 0; i < digitCount; i++) {
-                    const ch = floorStr[i] || ' ';
-                    const displayChar = ch === ' ' ? '' : ch;
-                    const ghostChar = isDistanceDecimalMode && i === 4 ? '.' : '8';
-                    html += `
-                        <div class="elevator-slot ${slotSizeCls}">
-                            <span class="elevator-ghost" aria-hidden="true">${ghostChar}</span>
-                            <span class="elevator-active" style="color: ${activeColor};">${displayChar}</span>
-                        </div>
-                    `;
-                }
-                digitsGrid.innerHTML = html;
+            let html = '';
+            for (let i = 0; i < digitCount; i++) {
+                const ch = floorStr[i] || ' ';
+                const displayChar = ch === ' ' ? '' : ch;
+                const ghostChar = (dotIndex === i) ? '.' : '8';
+                html += `
+                    <div class="elevator-slot ${slotSizeCls}">
+                        <span class="elevator-ghost" aria-hidden="true">${ghostChar}</span>
+                        <span class="elevator-active" style="color: ${activeColor};">${displayChar}</span>
+                    </div>
+                `;
             }
+            digitsGrid.innerHTML = html;
 
             const isMovingFast = (appState.rawSpeedMs * 3.6) > 3.6;
             arrowUp.setAttribute('class', (isMovingFast && direction === 'up') ? 'elevator-arrow-up-on' : 'elevator-arrow-off');
@@ -2453,8 +2323,8 @@
         }
 
         function formatTripDistance(meters, speedUnit) {
-            if (speedUnit === 'mph') return (Math.round((meters * 0.000621371192) * 100) / 100).toFixed(2);
-            return (Math.round((meters / 1000) * 100) / 100).toFixed(2);
+            if (speedUnit === 'mph') return (Math.round((meters * 0.000621371192) * 100) / 100).toFixed(1);
+            return (Math.round((meters / 1000) * 100) / 100).toFixed(1);
         }
 
         function getTripUnitLabel(speedUnit) {
@@ -2685,7 +2555,7 @@
                 analogView.classList.add('hidden');
                 digitalView.classList.remove('hidden');
                 btnElevator.classList.remove('hidden');
-                btnElevatorText.textContent = 'เปิดโหมดจำลองลิฟต์เต็มจอ (6 หลัก / ระยะ)';
+                btnElevatorText.textContent = 'เปิดโหมดจำลองลิฟต์เต็มจอ (ชั้น / ระยะ / TRIP)';
                 speedMini.innerHTML = `<span class="speed-num">${formattedSpeed}</span> <span class="speed-unit">${speedUnitLabel}</span>`;
                 speedMini.classList.add(zone === 'red' ? 'glow-red' : zone === 'yellow' ? 'glow-yellow' : 'glow-green');
 
@@ -2697,8 +2567,8 @@
 
                 if (distM !== null) {
                     const distVal = appState.distUnit === 'mi'
-                        ? (distM * 0.000621371192).toFixed(2)
-                        : (distM / 1000).toFixed(2);
+                        ? (distM * 0.000621371192).toFixed(1)
+                        : (distM / 1000).toFixed(1);
                     mainDigitalEl.textContent = distVal;
                 } else {
                     mainDigitalEl.textContent = '--.--';
@@ -2916,8 +2786,8 @@
         function openSettingsModal() {
             document.getElementById('input-yellow-threshold').value = Math.round(appState.yellowThresholdKmh);
             document.getElementById('input-red-threshold').value = Math.round(appState.redThresholdKmh);
-            document.getElementById('input-fine-scale').value = appState.fontFineScale.toFixed(2);
-            document.getElementById('input-fine-spacing').value = appState.fontFineSpacing.toFixed(2);
+            document.getElementById('input-fine-scale').value = appState.fontFineScale.toFixed(1);
+            document.getElementById('input-fine-spacing').value = appState.fontFineSpacing.toFixed(1);
             updateFineTuneLabels();
             renderSettingsFontGrid();
             previewSettings();
